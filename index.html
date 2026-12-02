@@ -11,6 +11,10 @@
   <!-- Set the saved theme before first paint so the page does not flash. -->
   <script>
     document.documentElement.classList.add("js");
+    // Scroll reveals only where they can work: IntersectionObserver present and motion allowed.
+    if ("IntersectionObserver" in window && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      document.documentElement.classList.add("rv-ready");
+    }
     try {
       var saved = JSON.parse(localStorage.getItem("portfolio-ui") || "{}");
       if (saved.theme === "light" || saved.theme === "dark") document.documentElement.setAttribute("data-theme", saved.theme);

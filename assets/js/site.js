@@ -378,7 +378,16 @@
         var visible = year.querySelectorAll(".entry:not([hidden])").length;
         year.hidden = visible === 0;
         var count = year.querySelector(".count");
-        if (count) count.textContent = plural(visible);
+        if (count && count.textContent !== plural(visible)) {
+          count.textContent = plural(visible);
+          replay(count, "bump");
+        }
+      });
+      var order = 0;                               // the rows still shown settle back in, one after another
+      entries.forEach(function (entry) {
+        if (entry.hidden) return;
+        entry.style.setProperty("--i", Math.min(order++, 8));
+        replay(entry, "again");
       });
       tiles.forEach(function (tile) {
         tile.setAttribute("aria-pressed", String(tile.getAttribute("data-topic") === topic));
@@ -415,7 +424,60 @@
     update();
   }
 
+  // ---- motion -------------------------------------------------------------
+  // Restart a CSS animation class (toggling it within one frame would not replay it).
+  function replay(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  // Scroll reveal. The <head> script sets .rv-ready only when this can work; targets are marked
+  // .rv here and get .in as they come into view. On any error everything is shown at once.
+  function setUpReveal() {
+    if (!root.classList.contains("rv-ready")) return;
+    try {
+      var targets = [];
+      document.querySelectorAll("#about .prose > :nth-child(n+5)").forEach(function (el) { targets.push(el); });
+      ["#projects .page-head", "#topics"].forEach(function (sel) { var el = $(sel); if (el) targets.push(el); });
+      document.querySelectorAll(".year").forEach(function (year) {
+        var heading = year.querySelector("h2");
+        if (heading) targets.push(heading);
+        year.querySelectorAll(".entry").forEach(function (entry, i) {
+          entry.style.setProperty("--i", Math.min(i + 1, 6));
+          targets.push(entry);
+        });
+      });
+      var io = new IntersectionObserver(function (seen) {
+        seen.forEach(function (s) {
+          if (!s.isIntersecting) return;
+          s.target.classList.add("in");
+          io.unobserve(s.target);
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+      targets.forEach(function (el) { el.classList.add("rv"); io.observe(el); });
+      // A jump ("projects below", the sidebar links, End) can skip a row past the observer; on every scroll,
+      // show whatever has reached the screen or gone above it (same fallback as projects/_shared/base.js).
+      var pending = targets.slice(), sweeping = false;
+      var sweep = function () {
+        var line = window.innerHeight * 0.92;
+        pending = pending.filter(function (el) {
+          if (el.classList.contains("in")) return false;
+          if (el.getBoundingClientRect().top < line) { el.classList.add("in"); io.unobserve(el); return false; }
+          return true;
+        });
+      };
+      window.addEventListener("scroll", function () {
+        if (!sweeping && pending.length) { sweeping = true; requestAnimationFrame(function () { sweeping = false; sweep(); }); }
+      }, { passive: true });
+      window.addEventListener("hashchange", function () { setTimeout(sweep, 50); });
+    } catch (e) {
+      root.classList.remove("rv-ready");
+    }
+  }
+
   buildControls();
+  setUpReveal();
   setUpFilter();
   setUpSectionLinks();
   apply();

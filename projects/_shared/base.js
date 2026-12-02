@@ -73,6 +73,7 @@
         var next = isDark() ? "light" : "dark";
         root.setAttribute("data-theme", next);
         writeTheme(next);
+        btn.classList.remove("swap"); void btn.offsetWidth; btn.classList.add("swap");   // replay the pop
       });
     });
     if (window.MutationObserver) {   // data-theme changed (by the button, or another script)
@@ -250,18 +251,51 @@
     tick();
 
     if (!root.classList.contains("rv-ready")) return;
-    var items = document.querySelectorAll(".block > *");
+    // grid and list items ripple in after their container (same idea as the landing page's rows per year)
+    Array.prototype.forEach.call(document.querySelectorAll(".block :is(.gallery, .facts, .trio, .pair, .chips, .stats, ol.rules, ol.timeline)"), function (g) {
+      Array.prototype.forEach.call(g.children, function (c, i) { c.style.setProperty("--i", Math.min(i, 8)); });
+    });
+    var blockEls = Array.prototype.slice.call(document.querySelectorAll(".block"));
+    var blocks = new IntersectionObserver(function (entries) {   // the section's accent tick draws in
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("seen"); blocks.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0 });
+    blockEls.forEach(function (b) { blocks.observe(b); });
+    var pending = Array.prototype.slice.call(document.querySelectorAll(".block > *"));
+    function show(el, n) {
+      el.style.transitionDelay = Math.min(n, 4) * 70 + "ms";   // items arriving together ripple in
+      el.classList.add("in");
+      setTimeout(function () { el.style.transitionDelay = ""; }, 1500);
+    }
     var io = new IntersectionObserver(function (entries) {
       var n = 0;
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        e.target.style.transitionDelay = Math.min(n++, 4) * 70 + "ms";   // items arriving together ripple in
-        e.target.classList.add("in");
-        (function (t) { setTimeout(function () { t.style.transitionDelay = ""; }, 1500); })(e.target);
+        show(e.target, n++);
         io.unobserve(e.target);
       });
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
-    Array.prototype.forEach.call(items, function (el) { io.observe(el); });
+    pending.forEach(function (el) { io.observe(el); });
+    /* A jump (section list, End key, a fast fling) can carry an item past the screen between two observer checks,
+       and then it is never "intersecting". So on every scroll anything that has reached the screen or gone above it
+       is shown too. Nothing stays hidden once the reader has passed it. */
+    function sweep() {
+      var line = window.innerHeight * 0.94, n = 0;
+      pending = pending.filter(function (el) {
+        if (el.classList.contains("in")) return false;
+        if (el.getBoundingClientRect().top < line) { show(el, n++); io.unobserve(el); return false; }
+        return true;
+      });
+      blockEls = blockEls.filter(function (b) {
+        if (b.getBoundingClientRect().top < line) { b.classList.add("seen"); blocks.unobserve(b); return false; }
+        return true;
+      });
+    }
+    var sweeping = false;
+    window.addEventListener("scroll", function () {
+      if (!sweeping && (pending.length || blockEls.length)) { sweeping = true; requestAnimationFrame(function () { sweeping = false; sweep(); }); }
+    }, { passive: true });
+    window.addEventListener("hashchange", function () { setTimeout(sweep, 50); });
+    sweep();
   }
 
   /* ---------- 4. lightbox ---------- */
