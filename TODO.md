@@ -16,6 +16,7 @@
 
 
 ## Done
+- [x] Tick moved out of the corner (middle of the free margin), talks more, scroll ride on every page: 2026-12-02. Release to `prod` via a PR from `main`.
 - [x] Landing-page keyframe motion, Tick's scroll ride on HERC-26 (`RIDE` in `assets/js/mascot.js`; add more pages if wanted) and the clock on/off button: owner viewed and approved 2026-12-02.
 - [x] CV generator built 2026-11-26: `cv/build.py` + `cvgen/` (model, docx, html, photo), `config.yaml`, sample data, 16 pytest tests passing; real data in `showcase-private/cv/` (master.yaml, profiles/haendle-2027.yaml, photo). HÄNDLE CV builds to 2 pages (.docx, .pdf via Word, .html). Committed 2026-11-27 in both repos.
 - [x] Rebuild all eight project pages on one shared template (owner's decisions 2026-11-17: one accent from the landing page, local copies may diverge from the artifacts, template first then one page per commit) — template + SLEEPY 36db4c7, HERC-26 243a665, Traffic 7288701, Enigma b555ca6, ROS 9069876, 2-DOF arm 8d969dc, Magnet 7ad8c85, Tile 65cdabd; old overlay and `tools/apply_shared_theme.py` removed, `check_site.py` enforces the template. Rules in `projects/TEMPLATE.md`. Not yet pushed or merged to `prod`.

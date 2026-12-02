@@ -18,7 +18,9 @@
        away from the cursor.
      - Eyes follow the cursor. Click: hop and spin, then do what she said. Three quick clicks: a little mischief.
      - Hover her and she stops to listen. The small x hides her for the visit (sessionStorage).
-     - prefers-reduced-motion: no entrance and no wandering; she sits still in the corner.
+     - Scroll ride (every page): while you scroll she walks down the middle of a free side margin in step with
+       your reading position; her hands show how far down the page you are.
+     - prefers-reduced-motion: no entrance and no wandering; she stands still in a free spot.
      - Faces: happy, joy, sly, dizzy, surprised, curious, sleepy, yawn, love, wink, sad, think; each tied to something
        real (hover, the cursor coming close, going idle, a fast scroll, a project hovered, arriving, closing her).
      - Now and then she checks a phone, then reacts to it.
@@ -42,9 +44,8 @@
      remembered in localStorage. When off she is built but not shown, so the button can bring her back. */
   var OFF_KEY = "tkm-off";
   var startOff = !forced && store("localStorage", OFF_KEY) === "1";
-  /* Scroll ride: on these pages she walks down the empty side margin as you scroll, keeping pace with your
-     reading position, and her hands show how far down the page you are. Tried on one page first. */
-  var RIDE = { herc: true };
+  /* Scroll ride, on every page (landing and projects): she walks down the middle of the empty side margin as you
+     scroll, keeping pace with your reading position, and her hands show how far down the page you are. */
 
   var SCENES = { landing: "crash", magnet: "firebike", ros: "car", tile: "bull", arm: "crash",
                  sleepy: "bull", herc: "firebike", enigma: "car", traffic: "car" };
@@ -72,7 +73,7 @@
     var onProject = !!back;
     var home = onProject ? back.getAttribute("href") + "#projects" : null;
     var page = onProject ? (document.documentElement.getAttribute("data-project") || "project") : "landing";
-    var riding = !!RIDE[page] && !reduce;
+    var riding = !reduce;
 
     var SAY = onProject ? {
       hello: "Like this one? There are more projects to see.",
@@ -426,6 +427,10 @@
     var CELL = 16, grid = null, gw = 0, gh = 0, mapH = 0, mapW = 0;
     var MEDIA = "img,video,canvas,svg,iframe,input,select,textarea,button,[role=button],.lamp,.key";
     function mine(el) { return el === root || root.contains(el) || (el.closest && el.closest(".tkm-veh,.tkm-prop,.pbar,.pnav,.pshade")); }
+    /* The landing sidebar is position:sticky, so it stays put while the page scrolls. It cannot go into the page
+       map (that assumes everything scrolls); it is treated as a fixed block instead, like the top bar. */
+    var stuck = [];
+    function inStuck(el) { for (var i = 0; i < stuck.length; i++) if (stuck[i].contains(el)) return true; return false; }
     var slideCache = null;
     function slideOf(el) {   // sections ease up into place as they appear; measure where they will end, not where they are
       var anc = el.closest && el.closest(".block > *");
@@ -449,11 +454,14 @@
       gw = Math.ceil(mapW / CELL) + 1; gh = Math.ceil(mapH / CELL) + 1;
       grid = new Uint8Array(gw * gh);
       slideCache = new Map();
+      stuck = Array.prototype.filter.call(document.querySelectorAll(".side"), function (el) {
+        var p = getComputedStyle(el).position; return p === "sticky" || p === "fixed";
+      });
       var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), node, range = document.createRange();
       while ((node = walker.nextNode())) {
         if (!/\S/.test(node.nodeValue)) continue;
         var el = node.parentElement;
-        if (!el || mine(el)) continue;
+        if (!el || mine(el) || inStuck(el)) continue;
         var cs = getComputedStyle(el);
         if (cs.position === "fixed" || cs.visibility === "hidden") continue;
         range.selectNodeContents(node);
@@ -462,15 +470,15 @@
         for (var i = 0; i < rects.length; i++) mark(rects[i], 6, dy);
       }
       Array.prototype.forEach.call(document.querySelectorAll(MEDIA), function (el) {
-        if (mine(el) || el.closest("svg") !== el && el.tagName.toLowerCase() !== "svg" && el.closest("svg")) return;
+        if (mine(el) || inStuck(el) || el.closest("svg") !== el && el.tagName.toLowerCase() !== "svg" && el.closest("svg")) return;
         var r = el.getBoundingClientRect();
         if (r.width < 6 || r.height < 6) return;
         mark(r, 6, slideOf(el));
       });
     }
-    function fixedHit(left, top, w, h) {   // overlap with things that do not scroll: top bar and the section rail
+    function fixedHit(left, top, w, h) {   // overlap with things that do not scroll: top bar, section rail, sticky sidebar
       var hit = 0;
-      Array.prototype.forEach.call(document.querySelectorAll(".pbar, html.prail .pnav"), function (el) {
+      Array.prototype.slice.call(document.querySelectorAll(".pbar, html.prail .pnav")).concat(stuck).forEach(function (el) {
         var r = el.getBoundingClientRect();
         var ox = Math.max(0, Math.min(left + w, r.right) - Math.max(left, r.left)), oy = Math.max(0, Math.min(top + h, r.bottom) - Math.max(top, r.top));
         hit = Math.max(hit, (ox * oy) / (w * h));
@@ -496,27 +504,39 @@
       return Math.max(n ? hits / n * visible : 0, fixedHit(b.l, b.t, b.w, b.h));
     }
     function coverage() { return coverAt(x, y, size); }
+    /* Free horizontal runs at height ty for size s: every root x where her whole body sits on empty space and
+       inside the window. Each run is an empty column of the page (a side margin, the gap beside a figure); its
+       middle is where she looks placed on purpose rather than pushed into a corner. */
+    function gutters(ty, s) {
+      var inset = W() * (1 - s) / 2, lo = 10 - inset, hi = vw() - W() + inset - 10, runs = [], a = null, last = lo;
+      for (var cx = lo; cx <= hi + 0.01; cx += 8) {
+        if (coverAt(cx, ty, s) < 0.02) { if (a === null) a = cx; last = cx; }
+        else if (a !== null) { runs.push({ a: a, b: last, mid: (a + last) / 2 }); a = null; }
+      }
+      if (a !== null) runs.push({ a: a, b: last, mid: (a + last) / 2 });
+      return runs;
+    }
+    function edgeCost(cx, s) {   // hugging the window edge reads as "stuck in the corner"
+      var b = body(cx, 0, s), gap = Math.min(b.l, vw() - b.l - b.w);
+      return gap < 48 ? (48 - Math.max(0, gap)) / 48 * 0.8 : 0;
+    }
     function findSpot() {   // free spots only: margins, gaps between sections; otherwise peek from the edge
       var small = vw() <= 600, top = topY(), bottom = floorY(), list = [];
       function consider(cx, cy, s, lane) {
         cx = clamp(cx, -W() * 0.6, vw() - W() * 0.4); cy = clamp(cy, top, bottom);
         var cov = coverAt(cx, cy, s);
-        var cost = cov * 10;
+        var cost = cov * 10 + edgeCost(cx, s);
         if (px !== null) { var d = Math.hypot(cx + W() / 2 - px, cy + H() / 2 - py); if (d < 200) cost += (200 - d) / 200 * 1.2; }
         var away = Math.hypot(cx - x, cy - y);
         if (away < 120) cost += 0.6;
-        if (lane) cost -= 0.15;
+        if (lane) cost -= 0.25;
         list.push({ x: cx, y: cy, s: s, cost: cost, cov: cov });
       }
       var sizes = small ? [0.55, 0.7] : [0.7, 0.9, 1.1];
       for (var i = 0; i < 30; i++) consider(rand(8, vw() - W() - 8), rand(top, bottom), pick(sizes), false);
-      for (var k = 0; k < 8; k++) {   // margin lanes: hug the left and right edges
+      for (var k = 0; k < 6; k++) {   // margin lanes: the middle of each empty column at a random height
         var ly = rand(top, bottom);
-        sizes.forEach(function (sz) {
-          var inset = (W() - W() * sz) / 2;
-          consider(vw() - W() + inset - 6, ly, sz, true);
-          consider(6 - inset, ly, sz, true);
-        });
+        sizes.forEach(function (sz) { gutters(ly, sz).forEach(function (g) { consider(g.mid, ly, sz, true); }); });
       }
       var free = list.filter(function (c) { return c.cov < 0.02; });
       if (free.length) {
@@ -943,13 +963,13 @@
           if (Date.now() > nextPhone && coverage() < 0.02 && !napping) { await checkPhone(); continue; }
           if (riding && rideOn) continue;
           if (riding && coverage() < 0.02 && rideTarget()) {   // ride pages: she keeps to her margin; chat sometimes
-            if (!napping && Math.random() < 0.22) speak(pick(SAY.chat), 3600);
+            if (!napping && Math.random() < 0.55) speak(pick(SAY.chat), 4500);
             continue;
           }
           var spot = findSpot();
           await moveTo(spot, cov > 0.02);
           if (!napping && Math.random() < 0.2) mood("wink", 900);
-          if (!napping && Math.random() < 0.22) speak(pick(SAY.chat), 3600);
+          if (!napping && Math.random() < 0.6) speak(pick(SAY.chat), 4500);   // she talks most times she arrives somewhere
         } catch (e) { /* halted by a click: carry on */ }
       }
     }
@@ -965,13 +985,14 @@
       handM.style.transform = "rotate(" + (p * 720).toFixed(1) + "deg)";   // two turns of the minute hand per page
       handH.style.transform = "rotate(" + (p * 60).toFixed(1) + "deg)";
     }
-    function rideTarget() {   // where she should be for this scroll position: right margin, else left, else nowhere
+    function rideTarget() {   // where she should be for this scroll position: the middle of a free margin, else nowhere
       if (vw() <= 600) return null;
-      var w = W(), ty = topY() + progress() * (floorY() - topY());
-      var right = vw() - 12 - (w + w * RIDE_S) / 2, left = 12 - (w - w * RIDE_S) / 2;
-      if (coverAt(right, ty, RIDE_S) < 0.02) return { x: right, y: ty };
-      if (coverAt(left, ty, RIDE_S) < 0.02) return { x: left, y: ty };
-      return null;
+      var hi = Math.min(topY() + 90, floorY()), ty = hi + progress() * (floorY() - hi), best = null;   // room above her for the bubble
+      gutters(ty, RIDE_S).forEach(function (g) {   // the margin she is in (or nearest to), so she does not hop sides
+        var d = x >= g.a && x <= g.b ? 0 : Math.min(Math.abs(x - g.a), Math.abs(x - g.b));
+        if (!best || d < best.d) best = { d: d, x: g.mid };
+      });
+      return best ? { x: best.x, y: ty } : null;
     }
     function startRide() {
       if (rideOn) return;
@@ -1151,7 +1172,8 @@
       started = true;
       if (riding) { root.classList.add("ride"); setHands(); }
       if (reduce || !root.animate) {
-        place(vw() - W() - 14, floorY()); root.hidden = false; speak(SAY.hello, 7000);
+        var still = findSpot(); place(still.x, still.y); grow(still.s, true);
+        root.hidden = false; speak(SAY.hello, 7000);
         entered = true;
         return;
       }
@@ -1163,11 +1185,15 @@
         if (scene === "crash") await enterCrash();
         else if (scene === "poof") await enterPoof();
         else await enterRide(scene);
-      } catch (e) {   // anything odd: fall back to standing in the corner
+      } catch (e) {   // anything odd: drop the entrance, appear in a free spot and say hello
+        if (window.console) console.warn("Tick: entrance failed", e);
         document.body.appendChild(root);
-        root.classList.remove("seated", "legless", "ball", "dizzy");
+        extras.forEach(function (el) { el.remove(); }); extras = [];
+        root.classList.remove("seated", "legless", "ball", "dizzy", "gone", "holo-in", "holo-out");
         root.style.width = ""; root.style.height = "";
-        place(vw() - W() - 14, floorY()); root.hidden = false; root.classList.add("float");
+        var spot = findSpot(); place(spot.x, spot.y); grow(spot.s, true);
+        root.hidden = false; root.classList.add("float");
+        speak(SAY.hello, 6000);
       }
       busy = false;
       entered = true;
