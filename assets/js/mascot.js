@@ -38,7 +38,13 @@
     try { var s = window[kind]; if (val === undefined) return s.getItem(key); s.setItem(key, val); } catch (e) { return null; }
     return null;
   }
-  if (!forced && store("sessionStorage", "tkm-off") === "1") return;
+  /* On/off: the clock button next to the theme controls (and her small x) switch her off; the choice is
+     remembered in localStorage. When off she is built but not shown, so the button can bring her back. */
+  var OFF_KEY = "tkm-off";
+  var startOff = !forced && store("localStorage", OFF_KEY) === "1";
+  /* Scroll ride: on these pages she walks down the empty side margin as you scroll, keeping pace with your
+     reading position, and her hands show how far down the page you are. Tried on one page first. */
+  var RIDE = { herc: true };
 
   var SCENES = { landing: "crash", magnet: "firebike", ros: "car", tile: "bull", arm: "crash",
                  sleepy: "bull", herc: "firebike", enigma: "car", traffic: "car" };
@@ -66,6 +72,7 @@
     var onProject = !!back;
     var home = onProject ? back.getAttribute("href") + "#projects" : null;
     var page = onProject ? (document.documentElement.getAttribute("data-project") || "project") : "landing";
+    var riding = !!RIDE[page] && !reduce;
 
     var SAY = onProject ? {
       hello: "Like this one? There are more projects to see.",
@@ -106,6 +113,32 @@
       ".tkm-say.show{opacity:1;transform:none}",
       ".tkm-say:after{content:'';position:absolute;right:26px;bottom:-9px;width:14px;height:14px;background:var(--bg,#fff);border:solid var(--text,#1d1e24);border-width:0 2px 2px 0;transform:rotate(45deg)}",
       ".tkm.say-l .tkm-say{right:auto;left:2px;transform-origin:10% 100%}.tkm.say-l .tkm-say:after{right:auto;left:26px}",
+      /* fitSay() nudges the bubble back on screen with translate; the tail moves the other way to keep pointing at her */
+      ".tkm-say:after{translate:var(--tail,0px) 0}",
+      ".tkm.gone .tkm-say,.tkm.holo-out .tkm-say{opacity:0;transition:none}",
+      /* switched off with the clock button */
+      "html.tkm-disabled .tkm,html.tkm-disabled .tkm-veh,html.tkm-disabled .tkm-prop{display:none!important}",
+      /* scroll ride: the hands follow the reading position instead of ticking */
+      ".tkm.ride .t-hm,.tkm.ride .t-hh{animation:none;transition:transform .3s ease-out}",
+      /* the on/off button: a small alarm clock; off = dimmed with a slash drawn through it */
+      ".tkm-tog{display:inline-grid;place-items:center;line-height:0}",
+      ".tkm-tog.pbtn{padding:.28rem .55rem}",
+      ".tkm-tog svg{width:20px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s ease}",
+      ".tkm-tog.pbtn svg{width:16px;height:16px}",
+      ".tkm-tog .tg-hm{transform-origin:12px 13px}",
+      ".tkm-tog .tg-waves{opacity:0}",
+      ".tkm-tog .tg-slash{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s cubic-bezier(.22,1,.36,1)}",
+      ".tkm-tog[aria-pressed=false] .tg-slash{stroke-dashoffset:0}",
+      ".tkm-tog[aria-pressed=false] .tg-body{opacity:.5}",
+      "@media(prefers-reduced-motion:no-preference){",
+      ".tkm-tog.ring svg{animation:tg-ring .7s ease}",
+      "@keyframes tg-ring{0%,100%{transform:none}12%{transform:rotate(-20deg) scale(1.12)}26%{transform:rotate(17deg) scale(1.12)}40%{transform:rotate(-13deg)}54%{transform:rotate(9deg)}68%{transform:rotate(-5deg)}82%{transform:rotate(2deg)}}",
+      ".tkm-tog.ring .tg-waves{animation:tg-waves .7s ease}",
+      "@keyframes tg-waves{0%,100%{opacity:0}20%,70%{opacity:1}}",
+      ".tkm-tog.ring .tg-hm{animation:tkm-spin .7s cubic-bezier(.22,1,.36,1)}",
+      ".tkm-tog.nap svg{animation:tg-nap .45s cubic-bezier(.34,1.56,.64,1)}",
+      "@keyframes tg-nap{0%,100%{transform:none}35%{transform:translateY(2px) scale(1.15,.75)}65%{transform:translateY(-1px) scale(.92,1.08)}}",
+      "}",
       ".tkm-x{position:absolute;top:-4px;right:-4px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--border,#e4e4ea);background:var(--bg,#fff);color:var(--muted,#5f6070);font:600 13px/1 system-ui,sans-serif;cursor:pointer;opacity:0;transition:opacity .2s}",
       ".tkm:hover .tkm-x,.tkm-x:focus-visible{opacity:1}",
       "@media(hover:none){.tkm-x{opacity:.8}}",
@@ -296,9 +329,8 @@
     function place(nx, ny) {
       x = nx; if (ny !== undefined) y = ny;
       root.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-      root.classList.toggle("say-l", x < 170 && x >= 0);
+      root.classList.toggle("say-l", x < 170);
       root.classList.toggle("say-edge", x > vw() - W());
-      root.classList.toggle("say-b", y < topY() + 70);
     }
     function grow(s, instant) {
       size = s;
@@ -313,8 +345,34 @@
     function speak(text, ms) {
       sayEl.textContent = text; label(text);
       sayEl.classList.add("show");
+      fitSay();
+      if (!fitting) { fitting = true; requestAnimationFrame(fitLoop); }
       clearTimeout(hideTimer);
       hideTimer = setTimeout(function () { sayEl.classList.remove("show"); }, ms || 5500);
+    }
+    /* Keep the bubble on screen: above her if it fits under the top bar, else below; then slide it sideways
+       back inside the window. Measured every frame while it shows, because she moves while talking. */
+    var fitting = false;
+    function fitLoop() {
+      if (!sayEl.classList.contains("show")) { fitting = false; return; }
+      fitSay();
+      requestAnimationFrame(fitLoop);
+    }
+    function fitSay() {
+      sayEl.style.translate = "";
+      root.classList.remove("say-b");
+      var r = sayEl.getBoundingClientRect();
+      if (r.top < topY() - 6) {
+        root.classList.add("say-b");
+        r = sayEl.getBoundingClientRect();
+        if (r.bottom > vh() - 6) { root.classList.remove("say-b"); r = sayEl.getBoundingClientRect(); }
+      }
+      var dx = 0;
+      if (r.left < 8) dx = 8 - r.left;
+      else if (r.right > vw() - 8) dx = vw() - 8 - r.right;
+      sayEl.style.translate = dx ? dx.toFixed(0) + "px 0" : "";
+      var lim = Math.max(0, r.width - 52);
+      sayEl.style.setProperty("--tail", clamp(-dx, -lim, lim).toFixed(0) + "px");
     }
     function quiet(ms) { clearTimeout(hideTimer); hideTimer = setTimeout(function () { sayEl.classList.remove("show"); }, ms || 600); }
     label(SAY.hello);
@@ -820,7 +878,8 @@
       speak("Ta-da! I meant to do that. " + SAY.hello, 7000);
     }
     async function enterPoof() {   // later visits: she just materialises somewhere sensible
-      var spot = findSpot();
+      var lane = riding && entered ? rideTarget() : null;   // ride pages: straight into her margin lane
+      var spot = lane ? { x: lane.x, y: lane.y, s: RIDE_S } : findSpot();
       place(spot.x, spot.y); grow(spot.s, true);
       root.classList.add("gone", "float");
       root.hidden = false;
@@ -872,14 +931,21 @@
       if (quick || Math.hypot(spot.x - x, spot.y - y) > vw() * 0.55 || Math.random() < 0.35) await teleport(spot.x, spot.y, spot.s);
       else await glideTo(spot.x, spot.y, spot.s);
     }
+    var lifeGen = 0;   // switching her off and on again starts a new loop; the old one notices and stops
     async function life() {
-      while (alive) {
+      var gen = ++lifeGen;
+      while (alive && gen === lifeGen) {
         buildMap();
         var cov = coverage();
         await dwell(cov > 0.02 ? rand(300, 700) : rand(4000, 8500));   // covering something: move almost at once
-        if (!alive) return;
+        if (!alive || gen !== lifeGen) return;
         try {
           if (Date.now() > nextPhone && coverage() < 0.02 && !napping) { await checkPhone(); continue; }
+          if (riding && rideOn) continue;
+          if (riding && coverage() < 0.02 && rideTarget()) {   // ride pages: she keeps to her margin; chat sometimes
+            if (!napping && Math.random() < 0.22) speak(pick(SAY.chat), 3600);
+            continue;
+          }
           var spot = findSpot();
           await moveTo(spot, cov > 0.02);
           if (!napping && Math.random() < 0.2) mood("wink", 900);
@@ -889,15 +955,60 @@
     }
 
     /* scrolling: if content is about to slide under her, switch off and come back somewhere free when it stops */
+    /* scroll ride (RIDE pages): she walks down the free side margin at the same pace as the reading position */
+    var rideOn = false, entered = false, RIDE_S = 0.8;
+    var handM = root.querySelector(".t-hm"), handH = root.querySelector(".t-hh");
+    function progress() { return clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - vh()), 0, 1); }
+    function setHands() {
+      if (!riding) return;
+      var p = progress();
+      handM.style.transform = "rotate(" + (p * 720).toFixed(1) + "deg)";   // two turns of the minute hand per page
+      handH.style.transform = "rotate(" + (p * 60).toFixed(1) + "deg)";
+    }
+    function rideTarget() {   // where she should be for this scroll position: right margin, else left, else nowhere
+      if (vw() <= 600) return null;
+      var w = W(), ty = topY() + progress() * (floorY() - topY());
+      var right = vw() - 12 - (w + w * RIDE_S) / 2, left = 12 - (w - w * RIDE_S) / 2;
+      if (coverAt(right, ty, RIDE_S) < 0.02) return { x: right, y: ty };
+      if (coverAt(left, ty, RIDE_S) < 0.02) return { x: left, y: ty };
+      return null;
+    }
+    function startRide() {
+      if (rideOn) return;
+      rideOn = true;
+      halt();
+      root.classList.remove("phone", "gone", "holo-out");
+      gaze = null; relook();
+      grow(RIDE_S);
+      requestAnimationFrame(rideStep);
+    }
+    function rideStep() {
+      if (!rideOn) return;
+      var t = rideTarget();
+      if (!t || !alive) { rideOn = false; root.classList.remove("walking"); return; }
+      var nx = x + (t.x - x) * 0.14, ny = y + (t.y - y) * 0.14;
+      root.classList.toggle("walking", Math.abs(ny - y) > 0.5 || Math.abs(nx - x) > 0.5);
+      place(nx, ny);
+      if (!scrolling && Math.abs(t.x - x) < 0.5 && Math.abs(t.y - y) < 0.5) {
+        place(t.x, t.y);
+        rideOn = false;
+        root.classList.remove("walking");
+        return;
+      }
+      requestAnimationFrame(rideStep);
+    }
+
     var scrollStop = 0, duckT = 0, lastY = window.scrollY, lastT = Date.now(), ducked = false;
     window.addEventListener("scroll", function () {
-      if (root.hidden || root.classList.contains("seated") || root.classList.contains("ball")) return;
+      setHands();
+      if (!alive || root.hidden || root.classList.contains("seated") || root.classList.contains("ball")) return;
       wake();
       var now = Date.now(), speed = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT) * 1000;
       lastY = window.scrollY; lastT = now;
       scrolling = true;
       if (speed > 3500 && now - lastWhoa > 20000 && !ducked) { lastWhoa = now; mood("surprised", 1200); speak("Whoa! Slow down!", 1800); }
-      if (!ducked && coverage() > 0.02) {   // even mid phone-check: content comes first
+      if (riding && entered && !ducked && (rideOn || rideTarget())) startRide();
+      else if (!ducked && coverage() > 0.02) {   // even mid phone-check: content comes first
         ducked = true; halt();
         root.classList.remove("phone"); gaze = null;
         root.classList.add("holo-out");
@@ -917,7 +1028,7 @@
           await sleep(620);
           root.classList.remove("holo-in");
           ducked = false;
-        } else if (coverage() > 0.02) nudge = true;
+        } else if (!rideOn && coverage() > 0.02) nudge = true;
       }, 260);
     }, { passive: true });
     ["pointermove", "keydown", "pointerdown", "wheel", "touchstart"].forEach(function (t) { document.addEventListener(t, wake, { passive: true }); });
@@ -955,16 +1066,67 @@
         setTimeout(function () { el.classList.remove("tkm-flash"); }, 2600);
       });
     });
-    root.querySelector(".tkm-x").addEventListener("click", async function () {
-      alive = false; halt();
-      mood("sad"); speak("Okay... bye!", 1200);
-      await sleep(reduce ? 0 : 900);
-      root.classList.add("holo-out");
-      await sleep(reduce ? 0 : 430);
-      root.hidden = true;
+    root.querySelector(".tkm-x").addEventListener("click", function () { switchOff(); });
+
+    /* ---------------------------------------------------------------- on/off button (next to the theme controls) */
+    var html = document.documentElement, started = false;
+    var tog = document.createElement("button");
+    tog.type = "button";
+    tog.className = (onProject ? "pbtn" : "tool-btn") + " tkm-tog";
+    tog.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="tg-body">' +
+      '<circle cx="12" cy="13" r="7"/><path class="tg-hm" d="M12 13V9.5"/><path d="M12 13l2.5 1.5"/>' +
+      '<path d="M4.5 6.5L7.5 4M19.5 6.5L16.5 4M8 19.5L6.5 21.5M16 19.5L17.5 21.5"/></g>' +
+      '<path class="tg-waves" d="M2.5 10.5Q1.5 13 2.5 15.5M21.5 10.5Q22.5 13 21.5 15.5"/>' +
+      '<path class="tg-slash" d="M4 4L20 21"/></svg>';
+    var slot = onProject ? document.querySelector(".pbar .pwrap") : document.querySelector(".side .tools");
+    if (slot) slot.insertBefore(tog, onProject ? slot.querySelector(".pbtn.theme") : slot.firstChild);
+    function syncTog() {
+      var text = alive ? "Hide the clock character" : "Show the clock character";
+      tog.setAttribute("aria-pressed", String(alive));
+      tog.setAttribute("aria-label", text);
+      tog.title = text;
+    }
+    function animTog(cls) { tog.classList.remove("ring", "nap"); void tog.offsetWidth; tog.classList.add(cls); }
+    tog.addEventListener("animationend", function (e) { if (e.target === tog.querySelector("svg")) tog.classList.remove("ring", "nap"); });
+    tog.addEventListener("click", function () { if (alive) switchOff(); else switchOn(); });
+
+    async function switchOff() {
+      if (!alive) return;
+      alive = false; rideOn = false; halt();
+      store("localStorage", OFF_KEY, "1");
+      syncTog(); animTog("nap");
+      if (!root.hidden && !html.classList.contains("tkm-disabled")) {
+        mood("sad"); speak("Okay... bye!", 1200);
+        await sleep(reduce ? 0 : 900);
+        if (alive) return;                           // switched back on meanwhile
+        root.classList.add("holo-out");
+        await sleep(reduce ? 0 : 430);
+        if (alive) return;
+      }
+      html.classList.add("tkm-disabled");
+      root.classList.remove("holo-out", "walking", "phone");
+      sayEl.classList.remove("show");
+      if (root.parentNode !== document.body) {       // she was sitting in a vehicle: take her out before it goes
+        document.body.appendChild(root);
+        root.classList.remove("seated", "legless");
+        root.style.width = ""; root.style.height = "";
+      }
       extras.forEach(function (e) { e.remove(); });
-      store("sessionStorage", "tkm-off", "1");
-    });
+      extras = [];
+    }
+    async function switchOn() {
+      if (alive) return;
+      alive = true;
+      store("localStorage", OFF_KEY, "0");
+      syncTog(); animTog("ring");
+      html.classList.remove("tkm-disabled");
+      if (!started) { start(); return; }
+      if (busy) { life(); return; }                // still mid-entrance: it carries on and the loop resumes
+      root.classList.remove("seated", "legless", "ball", "dizzy", "holo-out");
+      mood("joy", 1200);
+      await enterPoof();
+      life();
+    }
     btn.addEventListener("mouseenter", function () {
       hovered = true; halt(); napping = false;
       mood("surprised", 500); setTimeout(function () { if (hovered) mood("joy", 1200); }, 520);
@@ -986,8 +1148,11 @@
 
     /* ---------------------------------------------------------------- start */
     async function start() {
+      started = true;
+      if (riding) { root.classList.add("ride"); setHands(); }
       if (reduce || !root.animate) {
         place(vw() - W() - 14, floorY()); root.hidden = false; speak(SAY.hello, 7000);
+        entered = true;
         return;
       }
       var seenKey = "tkm-seen-" + page;
@@ -1005,8 +1170,12 @@
         place(vw() - W() - 14, floorY()); root.hidden = false; root.classList.add("float");
       }
       busy = false;
+      entered = true;
+      if (riding && alive && rideTarget()) { scrolling = false; startRide(); }   // walk to her margin spot right away
       life();
     }
-    setTimeout(start, reduce ? 600 : 1100);
+    if (startOff) { alive = false; html.classList.add("tkm-disabled"); }
+    syncTog();
+    if (!startOff) setTimeout(start, reduce ? 600 : 1100);
   });
 })();
