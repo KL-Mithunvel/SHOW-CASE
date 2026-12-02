@@ -456,6 +456,21 @@
         });
       }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
       targets.forEach(function (el) { el.classList.add("rv"); io.observe(el); });
+      // A jump ("projects below", the sidebar links, End) can skip a row past the observer; on every scroll,
+      // show whatever has reached the screen or gone above it (same fallback as projects/_shared/base.js).
+      var pending = targets.slice(), sweeping = false;
+      var sweep = function () {
+        var line = window.innerHeight * 0.92;
+        pending = pending.filter(function (el) {
+          if (el.classList.contains("in")) return false;
+          if (el.getBoundingClientRect().top < line) { el.classList.add("in"); io.unobserve(el); return false; }
+          return true;
+        });
+      };
+      window.addEventListener("scroll", function () {
+        if (!sweeping && pending.length) { sweeping = true; requestAnimationFrame(function () { sweeping = false; sweep(); }); }
+      }, { passive: true });
+      window.addEventListener("hashchange", function () { setTimeout(sweep, 50); });
     } catch (e) {
       root.classList.remove("rv-ready");
     }

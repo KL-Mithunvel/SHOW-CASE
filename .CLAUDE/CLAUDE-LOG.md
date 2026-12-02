@@ -1,5 +1,11 @@
 # Claude Log
 
+## 2026-12-02 (night) — Landing-page motion extras on every project page; reveal fallback
+- Owner: changes from the last run were specific to some pages; make them site-wide. Tick was already site-wide after the previous entry, so this covers the landing-page motion (only `index.html` loads `site.css`/`site.js`).
+- Added to `projects/_shared/base.css` + `base.js`, matched to the landing extras: the section accent tick draws in when the section arrives (`.block.seen`; landing = h2 underline); items in `.gallery/.facts/.trio/.pair/.chips/.stats/ol.rules/ol.timeline` ripple in with `--i` (landing = rows per year); `.btn/.pbtn` press in, a pressed tab pops, the theme button pops on swap (landing = theme icon spin), the lightbox pops in (landing = popover), and the prev/next labels nudge on hover. All under `prefers-reduced-motion: no-preference`; print shows everything.
+- Fixed an older bug on both page kinds: the scroll reveal used only IntersectionObserver, so an item carried past the screen between two checks (section list, End, a fast fling, "projects below") stayed invisible. Checked before the fix: Enigma, PLC arm, ROS lab, Sleepy and tile inspection had sections left at opacity 0. Now every scroll also shows anything at or above 94 % (landing: 92 %) of the window height.
+- Checked: `node --check`, `check_site.py` pass. Headless, all 8 project pages scrolled to the true bottom: every block `.seen`, nothing at opacity 0; landing the same; deep link `#team` on tile inspection shows everything above. Not checked: light theme, a real wheel/fling.
+
 ## 2026-12-02 (evening) — Tick: out of the corner, talks more, scroll ride on every page
 - Owner: on prod Tick "sometimes" sat in the corner of the landing page with no speech bubble; wanted the scroll ride on all pages; thought prod was not up to date.
 - Prod: the live site matches `origin/prod` byte-for-byte (index.html, mascot.js, site.js), so deploys work. `prod` was last merged at PR #2; the CV, landing motion and Tick commits since then were never released.

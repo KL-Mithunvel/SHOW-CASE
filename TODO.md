@@ -16,6 +16,7 @@
 
 
 ## Done
+- [x] Landing-page motion extras brought to every project page, and the scroll-reveal fallback (nothing stays hidden after a jump): 2026-12-02.
 - [x] Tick moved out of the corner (middle of the free margin), talks more, scroll ride on every page: 2026-12-02. Release to `prod` via a PR from `main`.
 - [x] Landing-page keyframe motion, Tick's scroll ride on HERC-26 (`RIDE` in `assets/js/mascot.js`; add more pages if wanted) and the clock on/off button: owner viewed and approved 2026-12-02.
 - [x] CV generator built 2026-11-26: `cv/build.py` + `cvgen/` (model, docx, html, photo), `config.yaml`, sample data, 16 pytest tests passing; real data in `showcase-private/cv/` (master.yaml, profiles/haendle-2027.yaml, photo). HÄNDLE CV builds to 2 pages (.docx, .pdf via Word, .html). Committed 2026-11-27 in both repos.

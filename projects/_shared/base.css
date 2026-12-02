@@ -283,5 +283,35 @@ html:not(.pnav-open):not(.prail) .pnav-head, html:not(.pnav-open):not(.prail) .p
   /* Scroll: each section's content eases in as it arrives. base.js adds .rv-ready (and only then) and marks items .in. */
   .rv-ready .block > * { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease, transform 0.8s var(--ease); }
   .rv-ready .block > .in { opacity: 1; transform: none; }
+
+  /* The same extras as the landing page (assets/css/site.css → motion), so the whole site moves alike. */
+  @keyframes pop   { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes popin { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+  /* Section tick draws in when the section arrives (landing: the h2 accent underline). base.js adds .seen. */
+  .rv-ready .block::before { transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease) 0.25s; }
+  .rv-ready .block.seen::before { transform: none; }
+
+  /* Items in a grid or list come in one after another (landing: the rows of a year). --i is set by base.js. */
+  .rv-ready .block :is(.gallery, .facts, .trio, .pair, .chips, .stats, ol.rules, ol.timeline) > * {
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 0.6s ease calc(var(--i, 0) * 60ms + 120ms), transform 0.7s var(--ease) calc(var(--i, 0) * 60ms + 120ms);
+  }
+  .rv-ready .block .in :is(.gallery, .facts, .trio, .pair, .chips, .stats, ol.rules, ol.timeline) > *,
+  .rv-ready .block .in:is(.gallery, .facts, .trio, .pair, .chips, .stats, ol.rules, ol.timeline) > * { opacity: 1; transform: none; }
+
+  /* Buttons press in; a tab that turns on pops; the theme button pops when it swaps; the lightbox pops in. */
+  .btn, .pbtn { transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ease); }
+  .btn:active, .pbtn:active { transform: scale(0.94); }
+  .btn[aria-pressed="true"] { animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .pbtn.swap { animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  dialog.lightbox[open] { animation: popin 0.25s var(--ease); }
+  .pnext a span { transition: transform 0.3s var(--ease); }
+  .pnext a:first-child:hover span { transform: translateX(-4px); }
+  .pnext a:nth-child(2):hover span { transform: translateX(4px); }
 }
-@media print { .rv-ready .block > * { opacity: 1 !important; transform: none !important; } .pbar::after, .hero::before { display: none; } }
+@media print {
+  .rv-ready .block > *, .rv-ready .block :is(.gallery, .facts, .trio, .pair, .chips, .stats, ol.rules, ol.timeline) > * { opacity: 1 !important; transform: none !important; }
+  .rv-ready .block::before { transform: none !important; }
+  .pbar::after, .hero::before { display: none; }
+}
