@@ -32,6 +32,12 @@ Status legend: ✅ done · 🟡 in progress · 🟢 not started · ⏸ parked (o
 - **Files:** `cvgen/checks.py` (new, pure functions), `build.py` (prints the report and fails on `--strict`), `tests/test_cvgen.py`.
 - **Success:** `python cv/build.py haendle-2027 --pdf` prints the keyword coverage, shows the page count, and exits non-zero when the PDF is over the limit.
 
+## US graduate application (JHU MSE Robotics) ✅ (2026-12-16)
+- **Built:** profile `jhu-mse-robotics` (no photo, birth details, nationality, address or signature; US Letter; 2 pages) and a 3-page Sample of Work in `showcase-private/cv/work_sample/`.
+- **Generator options added:** `signature: false` and `paper: letter` in a profile.
+- **Data added:** the ROS 2 mobile-robot project, mathematics and robotics coursework, robotics skills (all tagged `research`, so the HANDLE CV does not pick them up).
+- **Owner's decisions:** MOVIS sits under Leadership and activities, not Experience; AUTOVIT ended 07/2026; write the teammate's name as "Teja Pavan".
+
 ## Phase 4 — Application folder 🟢 (needs the owner's go-ahead)
 - **Goal:** keep everything for one application together: the motivation letter you already have, the CV, the transcript and the certificates.
 - **Steps:** add `showcase-private/applications/<job>/` holding the motivation letter (your file, unchanged), `notes.md` (contact, deadline, what was sent and when) and a `send/` list of attachments in order. A `build.py <job> --pack` command copies the CV PDF and the listed attachments into one folder (or one merged PDF) ready to email or upload.

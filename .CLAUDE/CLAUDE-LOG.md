@@ -1,5 +1,13 @@
 # Claude Log
 
+## 2026-12-16 — JHU MSE Robotics CV and Sample of Work
+- Added `signature` and `paper` profile options to the CV generator (24 tests pass) and the profile `jhu-mse-robotics`; data and the work-sample page are in `showcase-private/cv/`.
+- Added the ROS 2 lab project to the CV data from `projects/ros-lab/`; treated as the owner's own work, not yet confirmed.
+- PDFs copied to `Desktop/JHU Robotics application/Final/`.
+- AUTOVIT end date set to 07/2026 in the CV data, so the HANDLE CV shows it on its next build (its built files still say "present").
+- Teammate name corrected to "Teja Pavan". The webpage change is deferred by the owner; a local edit to `projects/magnet-inserter/site/index.html` is uncommitted.
+- Committed locally on 2026-12-17 in both repos (without the webpage edit); not pushed or deployed.
+
 ## 2026-12-02 (night) — Landing-page motion extras on every project page; reveal fallback
 - Owner: changes from the last run were specific to some pages; make them site-wide. Tick was already site-wide after the previous entry, so this covers the landing-page motion (only `index.html` loads `site.css`/`site.js`).
 - Added to `projects/_shared/base.css` + `base.js`, matched to the landing extras: the section accent tick draws in when the section arrives (`.block.seen`; landing = h2 underline); items in `.gallery/.facts/.trio/.pair/.chips/.stats/ol.rules/ol.timeline` ripple in with `--i` (landing = rows per year); `.btn/.pbtn` press in, a pressed tab pops, the theme button pops on swap (landing = theme icon spin), the lightbox pops in (landing = popover), and the prev/next labels nudge on hover. All under `prefers-reduced-motion: no-preference`; print shows everything.

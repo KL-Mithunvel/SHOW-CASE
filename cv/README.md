@@ -45,6 +45,7 @@ Data folder (`showcase-private/cv/`):
 | `master.yaml` | Everything about you, written once, with tags on items |
 | `profiles/<job>.yaml` | One file per application: headline, summary, tags, which items to include, what to show |
 | `assets/photo.jpg` | Application photo |
+| `work_sample/` | Hand-written "Sample of Work" pages (HTML); print to PDF with Edge or Chrome headless (`--print-to-pdf`) into `out/` |
 | `preview/` | The `--public` HTML that is published as the private claude.ai artifact |
 | `out/` | Generated files (gitignored) |
 
@@ -63,6 +64,7 @@ profile.yaml ┘        (select + redact)            └─> render_html ─> CV
 - `select.<section>.exclude: [ids]` and `select.<section>.limit: N`.
 - `sections: [...]` sets the order and which sections appear. Sections: personal, profile, education, experience, projects, skills, certificates, languages, activities.
 - `headline`, `summary`, `availability`, `titles` (to rename sections), `page_break_before`, `sign_place` and `sign_date`.
+- `signature: false` drops the place/date and signature lines; `paper: letter` switches to US Letter (sizes in `config.yaml` `papers`).
 - `keywords: [...]` (from the job ad; `a|b` = either) and `max_pages: N`: checked on every build.
 - `show: {photo, dob, pob, address, phone, email, linkedin, github, portfolio}`: set any of these to false to hide it.
 

@@ -204,10 +204,11 @@ def build_context(master: dict, profile: dict, *, public: bool = False,
         "contact": contact,
         "photo": photo,
         "sections": sections,
+        # None = no signature block (e.g. US applications)
         "sign": {
             "place": profile.get("sign_place", ""),
             "date": today.strftime(date_format) if profile.get("sign_date", True) else "",
-        },
+        } if profile.get("signature", True) else None,
         "public": public,
         "profile_title": profile.get("title", ""),
     }
