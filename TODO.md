@@ -17,6 +17,8 @@
 - [ ] Wire the 2-DOF arm and ROS lab pages into the combined site (layout, landing page).
 
 
+- [ ] Christmas snow (2026-12-24): `assets/js/snow.js` replaces Tick (the clock mascot) on the landing page and all project pages (loaded from `index.html` and `projects/_shared/base.js`). The floor starts bare and builds up from the snowfall (kept between pages in sessionStorage); press and drag in the snow to roll a snowball, carry it up and let go to throw it; click the snowman and he throws one. The wind swells and dies away about every 37 s, with gust fronts sweeping across the screen (flake streaks, wind lines, floor snow blowing along, scarf flutter); `CONFIG` has `gustAmp`, `gustPeriod`, `streaks`, `drift`. Tested in headless Chrome only, not by the owner; touch not tested (touch drags scroll the page). Owner to: look at it, decide whether to switch it off after the holidays (swap the two script lines back to `mascot.js`; the file is still in `assets/js/`), and whether to add an on/off button. Tuning knobs are in `CONFIG` at the top of the file (`hitArea` = build-up speed). Demo page: `tools/snow-demo.html`.
+
 ## Done
 - [x] Landing-page motion extras brought to every project page, and the scroll-reveal fallback (nothing stays hidden after a jump): 2026-12-02.
 - [x] Tick moved out of the corner (middle of the free margin), talks more, scroll ride on every page: 2026-12-02. Release to `prod` via a PR from `main`.
