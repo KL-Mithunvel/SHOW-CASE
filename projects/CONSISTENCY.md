@@ -83,9 +83,9 @@ Findings:
 - **Only Tile has a theme toggle** (and the landing page); all others follow the OS setting silently, though all are written to support `data-theme`.
 - Navigation ranges from none to a full sticky bar with mobile menu. A visitor arriving on Arm or HERC cannot jump between 11–14 sections.
 - Three different lightbox implementations (Magnet custom, Tile `<dialog>`, Arm `<dialog>`); the other four have no way to enlarge a figure.
-- Team/credits appear in four different places and formats. Magnet and Enigma credit a person as "Taja Pavan"/"Josika P." in footers only; Traffic's footer carries a long disclaimer.
+- Team/credits appear in four different places and formats. Magnet and Enigma credit a person as "Teja Pavan"/"Josika P." in footers only; Traffic's footer carries a long disclaimer.
 - Heading style mixes full stops (Magnet, Tile) and none.
-- Names are written differently across pages: "KL Mithunvel", "Mithunvel K L", "Mithunvel KL", "kl mithunvel" (Traffic, lower case), "Mithunvel" (ROS title). Teammate "Taja Pavan" (Magnet) vs "Teja" (Tile photo filename).
+- Names are written differently across pages: "KL Mithunvel", "Mithunvel K L", "Mithunvel KL", "kl mithunvel" (Traffic, lower case), "Mithunvel" (ROS title). Teammate "Teja Pavan" (Magnet) vs "Teja" (Tile photo filename).
 
 ### D. Media handling
 | | Enigma | Traffic | Magnet | Tile | Arm | ROS | HERC |
