@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>snow.js demo</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: #1a1a1a; color: #e8e6e3; font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; }
+  main { width: min(560px, 90vw); text-align: center; }
+  h1 { font-weight: 600; margin: 0 0 .25rem; }
+  p { color: #9a9894; margin: 0 0 2.5rem; }
+  #my-input-bar { display: block; width: 100%; box-sizing: border-box; padding: 1rem 1.25rem; font: inherit; color: inherit;
+                  background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 12px; outline: none; }
+  #my-input-bar:focus { border-color: #6b8afd; }
+  small { display: block; margin-top: 2.5rem; color: #6d6b68; }
+</style>
+</head>
+<body>
+<main>
+  <h1>snow.js</h1>
+  <p>The snow builds up on the bar as it falls. Drag through it to carve, press and drag to roll a snowball, click the snowman to make him throw one.</p>
+  <input id="my-input-bar" type="text" placeholder="Snow rests on top of this bar" aria-label="Demo input bar">
+  <small>Window too small? Resize it: the pile follows the bar. Try prefers-reduced-motion for the static version.</small>
+</main>
+<script src="../assets/js/snow.js"></script>
+<script>
+  var snow = initSnow({ target: '#my-input-bar', count: 80, wind: 10 });
+  // snow.destroy();  // removes the canvas and all listeners
+</script>
+</body>
+</html>

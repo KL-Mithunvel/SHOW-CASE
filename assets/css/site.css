@@ -138,6 +138,9 @@ html[data-layout="top"] .content { padding: 2rem 1rem 2.5rem; }
   padding: 1rem;
 }
 
+/* Christmas snow (assets/js/snow.js) lays a snow floor along the bottom of the window: keep the sidebar icons above it. */
+@media (min-width: 62rem) { html.snow-on:not([data-layout="top"]) .side-inner { padding-bottom: 3.25rem; } }
+
 .side-top {
   display: flex;
   align-items: center;

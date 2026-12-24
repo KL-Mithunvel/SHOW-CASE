@@ -33,6 +33,18 @@ def resolve_data_dir(cfg: dict, cli_value: str | None) -> Path:
     return path if path.is_absolute() else (REPO_ROOT / path).resolve()
 
 
+def style_for(cfg: dict, profile: dict) -> dict:
+    """The config style, with the page size swapped if the profile names a paper."""
+    style = cfg["style"]
+    name = profile.get("paper")
+    if not name:
+        return style
+    papers = cfg.get("papers") or {}
+    if name not in papers:
+        raise CVError(f"profile: unknown paper '{name}' (known: {', '.join(papers) or 'none'})")
+    return {**style, "page": {**style["page"], **papers[name]}}
+
+
 def to_pdf(docx_path: Path) -> Path:
     try:
         from docx2pdf import convert
@@ -77,9 +89,10 @@ def main(argv: list[str] | None = None) -> int:
         out_dir = data_dir / cfg["out_subdir"]
         stem = f"CV_{name_part}_{args.profile}{suffix}"
 
-        written = [render_docx(ctx, cfg["style"], data_dir, out_dir / f"{stem}.docx")]
+        style = style_for(cfg, profile)
+        written = [render_docx(ctx, style, data_dir, out_dir / f"{stem}.docx")]
         if args.html:
-            written.append(render_html(ctx, cfg["style"], data_dir, CV_DIR / cfg["template_html"],
+            written.append(render_html(ctx, style, data_dir, CV_DIR / cfg["template_html"],
                                        out_dir / f"{stem}.html"))
         if args.pdf:
             written.append(to_pdf(written[0]))

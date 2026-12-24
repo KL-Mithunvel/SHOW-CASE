@@ -267,6 +267,8 @@ class _Writer:
 
     def signature(self):
         sign = self.ctx["sign"]
+        if sign is None:
+            return
         spacer = self._fmt(self.doc.add_paragraph(), before=24, after=0)
         spacer.paragraph_format.keep_with_next = True
         half = self.text_w / 2 - 6

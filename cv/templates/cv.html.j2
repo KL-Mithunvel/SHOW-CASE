@@ -90,8 +90,10 @@ p { margin: 0; }
   </section>
   {% endfor %}
 
+  {% if ctx.sign %}
   <div class="sign">
     <div>{{ [ctx.sign.place, ctx.sign.date] | select | join(", ") or "Place, date" }}</div>
     <div>Signature</div>
   </div>
+  {% endif %}
 </article>

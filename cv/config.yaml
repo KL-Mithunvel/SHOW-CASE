@@ -15,6 +15,10 @@ date_format: "%d.%m.%Y"
 # Fields blanked out by --public (for previews that leave your machine, e.g. artifacts).
 redact_in_public: [phone, dob, pob, address]
 
+# Paper sizes a profile can pick with `paper: <name>`; without it, style.page applies.
+papers:
+  letter: {width_mm: 215.9, height_mm: 279.4}   # US applications
+
 # Word document look. Colours are hex RGB without '#'.
 style:
   accent: "1F5566"   # name, section headings, header rule

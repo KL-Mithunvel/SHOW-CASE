@@ -1,6 +1,8 @@
 # TODO
 
 ## In Progress
+- [ ] JHU MSE Robotics application (Fall 2027, regular deadline **2027-01-15**, 11:59pm ET; priority date 2026-12-15 has passed). CV and Sample of Work built 2026-12-16; upload copies are in `Desktop/JHU Robotics application/Final/`. Owner to: confirm the deadline, file limits and English-test requirement on JHU's own pages (they refused Claude's fetch); confirm the ROS 2 robot work was solo; check the research-interest sentence; say whether the HANDLE thesis is confirmed; delete the two old PDFs beside `Final/`.
+- [ ] Webpage, later (owner, 2026-12-16): the magnet-inserter page says "Taja Pavan"; the correct name is "Teja Pavan". Fixed in the local file only, not committed or deployed, so the live page the work sample links to still has the old spelling. `projects/CONSISTENCY.md` also quotes the old spelling. Also: `index.html` (lines 81 and 99) still presents the AUTOVIT Vice President role as current; it ended 07/2026.
 - [ ] CV generator (`cv/`, data in `showcase-private/cv/`): owner to review the HÄNDLE CV (`showcase-private/cv/out/*.docx` / `.pdf`, preview artifact https://claude.ai/artifact/QNZHTp7ieNa6PWeDBVHWCw). 2026-11-27: CGPA 7.71 from the transcript, hook rewrite, portfolio link, pre-send checks done (see `cv/ROADMAP.md`). Keywords from the internship plan not in the CV (no real evidence yet): fixture, commissioning, presentation.
 - [ ] Owner: look at the new texture/motion/nav changes on all 9 pages in a browser (not viewed by Claude, see `CLAUDE-LOG.md` 2026-11-22); then tune or roll back. Also decide whether the older copies in `MyOwnEnigma/showcase` should get the Subhrojyoti Sen credit.
 - [ ] Owner: review the new SLEEPY page (`projects/sleepy/site/index.html`); decide whether to add real screenshots (would need a demo corpus, e.g. the repo's attack sandbox) Also say whether any other project (e.g. Traffic, Magnet) should carry the new "Software & AI" topic; only SLEEPY has it now.
@@ -14,6 +16,8 @@
 - [ ] Supply the 3 missing Tile team photos (`team_mithunvel`, `team_teja`, `team_madhumitha`) and the optional report PDF — see `projects/SOURCES.md` "Known missing files".
 - [ ] Wire the 2-DOF arm and ROS lab pages into the combined site (layout, landing page).
 
+
+- [ ] Christmas snow (2026-12-24): `assets/js/snow.js` replaces Tick (the clock mascot) on the landing page and all project pages (loaded from `index.html` and `projects/_shared/base.js`). The floor starts bare and builds up from the snowfall (kept between pages in sessionStorage); press and drag in the snow to roll a snowball, carry it up and let go to throw it; click the snowman and he throws one. The wind swells and dies away about every 37 s, with gust fronts sweeping across the screen (flake streaks, wind lines, floor snow blowing along, scarf flutter); `CONFIG` has `gustAmp`, `gustPeriod`, `streaks`, `drift`. Tested in headless Chrome only, not by the owner; touch not tested (touch drags scroll the page). Owner to: look at it, decide whether to switch it off after the holidays (swap the two script lines back to `mascot.js`; the file is still in `assets/js/`), and whether to add an on/off button. Tuning knobs are in `CONFIG` at the top of the file (`hitArea` = build-up speed). Demo page: `tools/snow-demo.html`.
 
 ## Done
 - [x] Landing-page motion extras brought to every project page, and the scroll-reveal fallback (nothing stays hidden after a jump): 2026-12-02.

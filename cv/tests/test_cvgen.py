@@ -186,3 +186,18 @@ def test_birth_date_and_place_combined(master, profile):
 def test_public_mode_hides_place_of_birth(master, profile):
     ctx = build_context(master, profile, public=True, redact=CONFIG["redact_in_public"])
     assert "Sampleville" not in " ".join(r["value"] for r in section(ctx, "personal")["rows"])
+
+
+def test_signature_can_be_switched_off():
+    master = {"person": {"name": "A B", "email": "a@b.c"}}
+    assert build_context(master, {})["sign"] is not None
+    assert build_context(master, {"signature": False})["sign"] is None
+
+
+def test_profile_paper_overrides_page_size_only():
+    from build import style_for
+    cfg = {"style": {"page": {"width_mm": 210, "height_mm": 297, "margin_side_mm": 18}},
+           "papers": {"letter": {"width_mm": 215.9, "height_mm": 279.4}}}
+    assert style_for(cfg, {}) is cfg["style"]
+    assert style_for(cfg, {"paper": "letter"})["page"] == {"width_mm": 215.9, "height_mm": 279.4, "margin_side_mm": 18}
+    assert cfg["style"]["page"]["width_mm"] == 210
