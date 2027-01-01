@@ -1,5 +1,8 @@
 # Claude Log
 
+## 2027-01-01 — Snow and snowman changes (three phases, one commit each)
+- Phase 1: heavier snowfall, 120 flakes on desktop and 50 on mobile (was 80 and 35). Headless Chrome: 61 fps, no page errors.
+
 ## 2026-12-16 — JHU MSE Robotics CV and Sample of Work
 - Added `signature` and `paper` profile options to the CV generator (24 tests pass) and the profile `jhu-mse-robotics`; data and the work-sample page are in `showcase-private/cv/`.
 - Added the ROS 2 lab project to the CV data from `projects/ros-lab/`; treated as the owner's own work, not yet confirmed.

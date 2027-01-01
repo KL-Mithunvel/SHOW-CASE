@@ -2,7 +2,7 @@
 
    Use
      <script src="snow.js"></script>
-     <script>var snow = initSnow({ target: '#my-input-bar', count: 80, wind: 10 });  // snow.destroy() removes it</script>
+     <script>var snow = initSnow({ target: '#my-input-bar', count: 120, wind: 10 });  // snow.destroy() removes it</script>
    Options: target (CSS selector or element; the pile rests on its top edge; if missing or not found, the pile covers
    the whole floor: the bottom edge of the window, edge to edge), count, wind. Everything else is in CONFIG.
 
@@ -28,8 +28,8 @@
 
   /* ---------- every tunable value lives here ---------- */
   var CONFIG = {
-    count: 80,                 // flakes on desktop
-    countMobile: 35,           // flakes on narrow screens / touch devices
+    count: 120,                // flakes on desktop
+    countMobile: 50,           // flakes on narrow screens / touch devices
     mobileMaxWidth: 700,       // px; at or below this width the mobile count is used
     dprCap: 2,                 // cap on devicePixelRatio
     maxDt: 0.033,              // s; longest time step (keeps the physics stable after a stall)
