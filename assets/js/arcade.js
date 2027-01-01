@@ -69,7 +69,7 @@
     var cab = doc.createElement("button");
     cab.type = "button"; cab.className = "arc-cab"; cab.title = "Play Tile Sorter"; cab.setAttribute("aria-label", "Play Tile Sorter"); cab.innerHTML = CAB;
     doc.body.appendChild(cab);
-    function place() { var narrow = global.innerWidth <= 700, snow = opts.weather === "snow"; cab.style.right = (narrow ? (snow ? 180 : 120) : (snow ? 236 : 180)) + "px"; }   // clear of the spot Tick walks to
+    function place() { var narrow = global.innerWidth <= 700; cab.style.left = (narrow ? 106 : 150) + "px"; }   // beside Tick on the left, clear of the spot he walks to
     function fit() {   // phones have no empty margin: the cabinet shows only at the end of the page, so it never sits on text
       var end = global.innerHeight + global.scrollY >= doc.documentElement.scrollHeight - 60;
       cab.style.display = global.innerWidth > 700 || end ? "" : "none";
@@ -78,7 +78,7 @@
     global.addEventListener("scroll", fit, { passive: true });
     var seen = false;
     try { seen = global.sessionStorage.getItem("arcade-in") === "1"; global.sessionStorage.setItem("arcade-in", "1"); } catch (e) { /* storage blocked */ }
-    if (!seen && !reduce && cab.animate) cab.animate([{ transform: "translateX(260px)" }, { transform: "translateX(0)" }], { duration: 3000, easing: "ease-out" });
+    if (!seen && !reduce && cab.animate) cab.animate([{ transform: "translateX(-260px)" }, { transform: "translateX(0)" }], { duration: 3000, easing: "ease-out" });
 
     var dlg = null, g = null, raf = 0, last = 0, endedAt = 0, ctx = null, playing = false;
 

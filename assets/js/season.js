@@ -37,6 +37,7 @@
   /* ---------- running a scene in the browser ---------- */
   var WEATHER = { winter: "snow", spring: "petals", summer: "sun", monsoon: "rain", autumn: "leaves" };
   var OFF_KEY = "season-off";
+  var DESIGN = { snow: "bell", petals: "pocket" };   // which Tick (see tick-art.js); any other scene gets the bell one
   var doc = global.document;
   var HERE = doc && doc.currentScript && doc.currentScript.src;
   var loaded = {}, running = null, options = null;
@@ -67,7 +68,7 @@
     var parked, whenParked = new Promise(function (ok) { parked = ok; });
     list.push(whenParked.then(function () { return load("arcade.js"); }).then(function () { return global.Arcade.start({ weather: ctx.weather }); }));
     list.push(load("tick-art.js").then(function () { return load("tick.js"); }).then(function () {
-      return global.Tick.start({ season: ctx.season, night: ctx.night, weather: ctx.weather, design: ctx.options.design, car: ctx.options.car, onParked: parked });
+      return global.Tick.start({ season: ctx.season, night: ctx.night, weather: ctx.weather, design: ctx.options.design || DESIGN[ctx.weather] || "bell", car: ctx.options.car, onParked: parked });
     }));
     return list;
   }

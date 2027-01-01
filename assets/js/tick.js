@@ -1,4 +1,4 @@
-/* tick.js: Tick, grounded. He stands on the bottom edge of the window, near the right end, and stays there.
+/* tick.js: Tick, grounded. He stands on the bottom edge of the window, near the left end, and stays there.
    He never climbs the page, never calls for attention and speaks only when clicked. Needs tick-art.js.
    Tick.start({ season, night, weather, design, car }) -> { act(name), destroy() }
    At night he wears a nightcap and dozes until the pointer comes near. */
@@ -12,25 +12,25 @@
   };
   function rand(a, b) { return a + Math.random() * (b - a); }
 
-  function car() {   // a small open car, facing left (the way it drives in)
+  function car() {   // a small open car, drawn facing left and mirrored, as it drives in from the left
     var wheel = function (x) { return '<g class="tkc-wheel" style="transform-origin:' + x + 'px 70px"><circle cx="' + x + '" cy="70" r="15" fill="#1c1d22" stroke="#000" stroke-width="2"/><circle cx="' + x + '" cy="70" r="6" fill="#cfd5dc"/><path d="M' + x + ' 58 v24 M' + (x - 12) + ' 70 h24" stroke="#cfd5dc" stroke-width="2"/></g>'; };
     return '<svg viewBox="0 0 170 90" aria-hidden="true"><path d="M8 66 Q6 44 36 40 L52 38 L60 22 L68 38 L116 40 Q128 30 146 34 Q166 40 164 66 Z" fill="#f2b705" stroke="#2a1a10" stroke-width="2.6" stroke-linejoin="round"/>' +
       '<path d="M12 56 H160" stroke="#2a1a10" stroke-width="2" opacity=".5"/><circle cx="16" cy="50" r="5" fill="#fff6c4" stroke="#2a1a10" stroke-width="1.6"/>' + wheel(40) + wheel(134) + '</svg>';
   }
 
   var css = [
-    ".tick-root{position:fixed;bottom:4px;z-index:9991;width:92px;height:112px;font:500 13px/1.35 'Inter',system-ui,sans-serif;transform-origin:100% 100%}",
+    ".tick-root{position:fixed;bottom:4px;z-index:9991;width:92px;height:112px;font:500 13px/1.35 'Inter',system-ui,sans-serif;transform-origin:0 100%}",
     "@media(max-width:700px){.tick-root{width:62px;height:76px}}",
     ".tick-root.tight{transform:scale(.72)}",
     ".tick-btn{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}",
     ".tick-btn:focus-visible{outline:3px solid var(--accent,#0b7a6f);outline-offset:2px;border-radius:40%}",
-    ".tick-say{position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;max-width:min(210px,60vw);padding:.5rem .7rem;background:var(--bg,#fff);color:var(--text,#1d1e24);border:2px solid var(--text,#1d1e24);border-radius:12px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}",
+    ".tick-say{position:absolute;left:0;bottom:calc(100% + 6px);width:max-content;max-width:min(210px,60vw);padding:.5rem .7rem;background:var(--bg,#fff);color:var(--text,#1d1e24);border:2px solid var(--text,#1d1e24);border-radius:12px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}",
     ".tick-say.show{opacity:1;visibility:visible}.tick-say a{display:block;color:var(--accent,#0b7a6f);font-weight:700}",
-    ".tick-car{position:fixed;bottom:2px;z-index:9992;width:150px;height:80px;pointer-events:none}.tick-car svg{width:100%;height:100%}",
+    ".tick-car{position:fixed;bottom:2px;z-index:9992;width:150px;height:80px;pointer-events:none}.tick-car svg{width:100%;height:100%;transform:scaleX(-1)}",
     "@media(max-width:700px){.tick-car{width:104px;height:55px}}",
     ".tick-root.seated .t-legs,.tick-root.seated .t-shadow{display:none}",
     "@media(prefers-reduced-motion:no-preference){",
-    ".tick-root{transition:right 2.4s linear,transform .4s}",
+    ".tick-root{transition:left 2.4s linear,transform .4s}",
     ".tk.w-boat{animation:tick-bob 2.4s ease-in-out infinite;transform-origin:50% 90%}",
     "@keyframes tick-bob{0%,100%{transform:translateY(1px) rotate(-2.5deg)}50%{transform:translateY(-4px) rotate(2.5deg)}}",
     ".tick-car.moving .tkc-wheel{animation:tk-spin .5s linear infinite reverse}",
@@ -55,6 +55,7 @@
     root.innerHTML = '<div class="tick-say" role="status"></div><button type="button" class="tick-btn" aria-label="Tick, the clock character. Press to hear from him."><div class="tk" style="width:100%;height:100%">' +
       global.TickArt.svg(opts.design) + '</div></button>';
     doc.body.appendChild(root);
+    doc.documentElement.classList.add("tick-on");
     var tk = root.querySelector(".tk"), say = root.querySelector(".tick-say"), btn = root.querySelector(".tick-btn");
     var pupils = root.querySelectorAll(".t-pupil");
     (WEAR[weather] || []).forEach(function (w) { tk.classList.add("w-" + w); });
@@ -74,11 +75,11 @@
 
     /* ---------- where he stands ---------- */
     var shift = 0;
-    function home() { return global.innerWidth <= 700 ? (weather === "snow" ? 70 : 10) : (weather === "snow" ? 92 : 36); }
+    function home() { return global.innerWidth <= 700 ? 8 : 16; }   // the left end; the snowman and the sea have the right
     function place() {
-      root.style.right = (home() + shift) + "px";
-      var main = doc.querySelector("main"), left = doc.documentElement.clientWidth - home() - root.offsetWidth;
-      root.classList.toggle("tight", !!main && main.getBoundingClientRect().right > left);   // text under him: get smaller
+      root.style.left = (home() + shift) + "px";
+      var main = doc.querySelector("main");
+      root.classList.toggle("tight", !!main && main.getBoundingClientRect().left < home() + root.offsetWidth);   // text under him: get smaller
     }
 
     function later(fn, ms) { var t = setTimeout(function () { if (!dead) fn(); }, ms); timers.push(t); return t; }
@@ -104,7 +105,7 @@
       wave: function () { flash("waving", 1600); },
       tap: function () { flash("tapping", 1700); },
       walk: function () {   // a few slow steps along the bottom and no further
-        shift = shift ? 0 : 44; tk.classList.add("walking"); place(); later(function () { tk.classList.remove("walking"); }, reduce ? 0 : 2400);
+        shift = shift ? 0 : 30; tk.classList.add("walking"); place(); later(function () { tk.classList.remove("walking"); }, reduce ? 0 : 2400);
       },
       talk: function () { speak(); }
     };
@@ -149,10 +150,10 @@
       if (opts.car === "0" || reduce || weather === "rain" || (seen && opts.car !== "1")) { parked(); return; }
       var ride = doc.createElement("div");
       ride.className = "tick-car moving"; ride.innerHTML = car(); doc.body.appendChild(ride);
-      ride.style.right = (home() - 24) + "px";
+      ride.style.left = Math.max(0, home() - 24) + "px";
       tk.classList.add("seated"); root.classList.add("seated");
       root.style.bottom = "26px";
-      var far = home() + 220, drive = { duration: 2600, easing: "cubic-bezier(.2,.7,.3,1)" };
+      var far = -(home() + 220), drive = { duration: 2600, easing: "cubic-bezier(.2,.7,.3,1)" };
       var frames = [{ transform: "translateX(" + far + "px)" }, { transform: "translateX(0)" }];
       ride.animate(frames, drive); root.animate(frames, drive);
       later(function () {
@@ -182,7 +183,7 @@
         dead = true; timers.forEach(clearTimeout);
         global.removeEventListener("resize", place); global.removeEventListener("pointermove", onMove);
         doc.querySelectorAll(".tick-car").forEach(function (c) { c.remove(); });
-        root.remove(); style.remove();
+        root.remove(); style.remove(); doc.documentElement.classList.remove("tick-on");
       }
     };
   }
