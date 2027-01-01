@@ -1,9 +1,9 @@
-/* Autumn: dry leaves fall and pile up; now and then a man with a leaf blower walks across and clears them.
+/* Autumn: some leaves already lie on the ground and a few more drift down, thickening slowly; now and then a man with a leaf blower walks across and clears them.
    The pointer kicks leaves about, and they pile up again. */
 Scenes.register("leaves", function (env) {
   "use strict";
-  var COL = 8, CAP = 30, COLORS = ["#c8641c", "#e08a1e", "#a9461b", "#d9a514", "#8c5a22"];
-  var h = [], leaves = [], man = null, since = 0;
+  var COL = 8, CAP = 22, FIRST_AIR = 8, COLORS = ["#c8641c", "#e08a1e", "#a9461b", "#d9a514", "#8c5a22"];
+  var h = [], leaves = [], man = null, since = 0, air = FIRST_AIR, most = 40;
 
   function heap(x) { return h[Math.max(0, Math.min(h.length - 1, Math.floor(x / COL)))] || 0; }
   function fresh(anywhere) {
@@ -15,6 +15,12 @@ Scenes.register("leaves", function (env) {
     if (h[i] !== undefined) h[i] = Math.max(0, h[i] - l.rise);
     l.s = 2;   // thrown
   }
+  function lay(x) {   // a leaf already lying on the ground
+    var k = Math.floor(x / COL), l = fresh(false);
+    l.x = x; l.s = 1; l.rise = Math.min(2, CAP - h[k]); h[k] += l.rise; l.y = env.H - 3 - h[k]; l.a = env.rnd(-0.5, 0.5);
+    return l;
+  }
+  function flying() { var t = 0, i; for (i = 0; i < leaves.length; i++) if (leaves[i].s !== 1) t++; return t; }
   function average() { var t = 0, i; for (i = 0; i < h.length; i++) t += h[i]; return t / (h.length || 1); }
 
   function drawLeaf(ctx, l) {
@@ -47,19 +53,19 @@ Scenes.register("leaves", function (env) {
       var n = Math.ceil(env.W / COL) + 1, i;
       h = []; for (i = 0; i < n; i++) h.push(0);
       leaves = [];
-      var count = env.mobile ? 150 : Math.min(420, Math.round(env.W / 3.4));
-      for (i = 0; i < count; i++) leaves.push(fresh(true));
-      man = null; since = 0;
+      most = env.mobile ? 16 : Math.min(40, Math.round(env.W / 34));   // the most leaves in the air at once
+      for (i = 0; i < Math.round(env.W / 15); i++) leaves.push(lay(env.rnd(0, env.W)));
+      for (i = 0; i < FIRST_AIR; i++) { var f = fresh(false); f.y = env.rnd(0, env.H * 0.8); leaves.push(f); }
+      man = null; since = 0; air = FIRST_AIR;
     },
     still: function () {
-      leaves.forEach(function (l, i) {
-        if (i % 2) return;
-        var k = Math.floor(l.x / COL); l.s = 1; l.rise = 2; h[k] = Math.min(CAP * 0.5, (h[k] || 0) + 2); l.y = env.H - h[k];
-      });
+      leaves = leaves.filter(function (l) { return l.s === 1; });
     },
     update: function (dt) {
       var p = env.pointer, wind = 18 + 24 * Math.sin(env.time * 0.27), sp = Math.min(3, env.speed);
       since += dt * env.speed;
+      air = Math.min(most, air + dt * env.speed * 0.4);   // one more leaf in the air every few seconds
+      if (flying() < Math.floor(air)) leaves.push(fresh(false));
       if (!man && (average() > CAP * 0.5 || (since > 60 && average() > 5))) man = { x: -60 };
       if (man) {
         man.x += 85 * sp * dt;
@@ -78,14 +84,15 @@ Scenes.register("leaves", function (env) {
         if (l.s === 2) { l.vy += 320 * dt; l.vx *= 1 - 0.6 * dt; l.vy *= 1 - 0.6 * dt; }
         else { l.vx += (wind + 34 * Math.sin(env.time * 1.6 + l.ph) - l.vx) * dt * 1.6; }
         l.x += l.vx * dt * (l.s ? 1 : sp); l.y += l.vy * dt * (l.s ? 1 : sp); l.a += l.va * dt;
-        if (l.x > env.W + 14) { leaves[i] = fresh(false); return; }   // blown off the page
+        if (l.x > env.W + 14) { l.gone = true; return; }   // blown off the page
         if (l.x < -14) l.x = env.W;
         var k = Math.floor(l.x / COL), floor = env.H - 3 - heap(l.x);
         if (l.vy > 0 && l.y >= floor) {
           if (k >= 0 && h[k] < CAP) { l.rise = Math.min(2.6, CAP - h[k]); h[k] += l.rise; l.s = 1; l.y = floor; l.a = env.rnd(-0.5, 0.5); }
-          else leaves[i] = fresh(false);
+          else l.gone = true;
         }
       });
+      leaves = leaves.filter(function (l) { return !l.gone; });
     },
     draw: function (ctx) {
       ctx.base = ctx.getTransform().a;
