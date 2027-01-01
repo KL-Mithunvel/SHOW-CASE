@@ -6,7 +6,7 @@
 - The beach ball smashes sandcastles.
 - Cabinet rides a raft in the monsoon and a sled in winter; flood shallower; autumn starts with leaves on the ground and adds a few over time.
 - `assets/js/events/`: New Year (31 Dec to 2 Jan) fireworks, 27 January birthday balloons and confetti. Preview with `?event=newyear` or `?event=birthday`.
-- Also built: Pongal (14 to 17 Jan), Diwali (a day either side; dates for 2026 to 2032 in `season.js`), Engineers' Day (15 Sep), Halloween (29 to 31 Oct), Christmas (24 to 26 Dec). The owner also named 4 February; what it is has not been said yet.
+- Also built: Pongal (14 to 17 Jan), Diwali (a day either side; dates for 2026 to 2032 in `season.js`), Engineers' Day (15 Sep), Halloween (29 to 31 Oct), Christmas (24 to 26 Dec). Added after: Pi Day (14 Mar), Environment Day (5 Jun), Space Week (4 to 10 Oct). The owner also named 4 February; what it is has not been said yet.
 - Committed on main; not pushed or released.
 
 ## 2027-01-02 — Seasonal scenes, grounded Tick, arcade game, visit counting

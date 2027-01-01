@@ -23,7 +23,7 @@
     return NORTHERN[region === "south" ? (m + 6) % 12 : m];
   }
   function isNight(date) { var h = date.getHours(); return h >= 22 || h < 6; }
-  var EVENTS = ["newyear", "birthday", "pongal", "diwali", "engineers", "halloween", "christmas"];
+  var EVENTS = ["newyear", "birthday", "pongal", "diwali", "engineers", "halloween", "christmas", "piday", "environment", "spaceweek"];
   // Diwali follows the Hindu lunar calendar: month and day of Lakshmi Puja in India. Add a line for each later year.
   var DIWALI = { 2026: [11, 8], 2027: [10, 29], 2028: [10, 17], 2029: [11, 5], 2030: [10, 26], 2031: [11, 14], 2032: [11, 2] };
 
@@ -34,6 +34,9 @@
     if (m === 1 && d >= 14 && d <= 17) return "pongal";
     if (dw && Math.abs(new Date(date.getFullYear(), m - 1, d) - new Date(date.getFullYear(), dw[0] - 1, dw[1])) <= 90000000) return "diwali";   // a day either side
     if (m === 9 && d === 15) return "engineers";
+    if (m === 3 && d === 14) return "piday";
+    if (m === 6 && d === 5) return "environment";
+    if (m === 10 && d >= 4 && d <= 10) return "spaceweek";
     if (m === 10 && d >= 29) return "halloween";
     if (m === 12 && d >= 24 && d <= 26) return "christmas";
     return null;

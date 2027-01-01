@@ -65,12 +65,14 @@
       newyear: "Happy New Year! Same clock, new year.", birthday: "It is my maker's birthday today. Cake for everyone.",
       pongal: "Pongalo Pongal! Mind the pot, it boils over.", diwali: "Happy Diwali! Click the sky for a firework.",
       engineers: "Happy Engineers' Day. Have you tried turning the gears?", halloween: "Boo. Did I scare you? I did not think so.",
-      christmas: "Merry Christmas! There is a present by the snowman."
+      christmas: "Merry Christmas! There is a present by the snowman.",
+      piday: "3.14159... I lost count. Happy Pi Day.", environment: "World Environment Day. Water the sapling, please.",
+      spaceweek: "Space Week! Click the rocket to launch it."
     };
-    var DRESS = { newyear: ["party"], birthday: ["party", "cake"], pongal: ["cane"], diwali: ["sparkler"], engineers: ["hardhat", "wrench"], halloween: ["witch"], christmas: ["santa"] };
+    var DRESS = { newyear: ["party"], birthday: ["party", "cake"], pongal: ["cane"], diwali: ["sparkler"], engineers: ["hardhat", "wrench"], halloween: ["witch"], christmas: ["santa"], piday: ["pie"], environment: ["can"], spaceweek: ["helmet"] };
     (DRESS[opts.event] || []).forEach(function (w) {
-      if (/party|hardhat|witch|santa/.test(w)) tk.classList.remove("w-hat", "w-cap", "w-flower");   // one thing on his head
-      if (/cake|cane|sparkler|wrench/.test(w)) tk.classList.remove("w-coconut");                   // one thing in his hand
+      if (/party|hardhat|witch|santa|helmet/.test(w)) tk.classList.remove("w-hat", "w-cap", "w-flower");   // one thing on his head
+      if (/cake|cane|sparkler|wrench|pie|can$/.test(w)) tk.classList.remove("w-coconut");                   // one thing in his hand
       tk.classList.add("w-" + w);
     });
 
@@ -82,7 +84,7 @@
       clearTimeout(dozeTimer); dozeTimer = later(doze, ms || 5000);
     }
     if (opts.night) {
-      tk.classList.remove("w-hat", "w-cap", "w-flower", "w-shades", "w-party", "w-hardhat", "w-witch", "w-santa");   // one thing on his head at a time
+      tk.classList.remove("w-hat", "w-cap", "w-flower", "w-shades", "w-party", "w-hardhat", "w-witch", "w-santa", "w-helmet");   // one thing on his head at a time
       tk.classList.add("w-night");
       doze();
     }
