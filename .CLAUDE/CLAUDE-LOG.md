@@ -3,6 +3,7 @@
 ## 2027-01-02 (later) — Owner review changes: Tick on the left, real beach, New Year and birthday
 - Tick and the arcade cabinet now stand bottom left in every season; twin-bell Tick in winter, pocket watch in spring.
 - Summer rebuilt: shallow-water sea on the right, sandcastles (press to build, drag for a row) that the waves wear down. `node tools/test_beach.js` checks the sea stays stable.
+- The beach ball smashes sandcastles.
 - Cabinet rides a raft in the monsoon and a sled in winter; flood shallower; autumn starts with leaves on the ground and adds a few over time.
 - `assets/js/events/`: New Year (31 Dec to 2 Jan) fireworks, 27 January birthday balloons and confetti. Preview with `?event=newyear` or `?event=birthday`.
 - Ideas not built: Pongal, Diwali, Independence Day, Engineers' Day, project anniversaries.

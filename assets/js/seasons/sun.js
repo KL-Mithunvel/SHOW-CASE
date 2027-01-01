@@ -1,6 +1,7 @@
 /* Summer: a beach. Dry sand and the palm on the left (with Tick), the sea on the right.
    The water is a small shallow-water simulation over the sloping bed, so waves roll in, run up the sand, drain back
-   and wear down whatever they reach. Press on the sand to build: each press on the same spot makes it taller
+   and wear down whatever they reach.
+   The beach ball smashes castles too. Press on the sand to build: each press on the same spot makes it taller
    (mound, wall, tower, roof and flag); drag to lay a row. Waves wash castles away. A beach ball can be flicked. */
 Scenes.register("sun", function (env) {
   "use strict";
@@ -76,6 +77,21 @@ Scenes.register("sun", function (env) {
     for (i = -1; i <= 1; i += 2) { ctx.beginPath(); ctx.arc(tx + i * 5, ty + 6, h * 0.035, 0, 7); ctx.fill(); }
   }
 
+  function smash(dt) {   // a moving ball knocks levels off the castle it runs into; a resting one is nudged clear
+    var speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+    var j, k, c, x, top;
+    for (j = Math.floor((ball.x - ball.r) / BLOCK); j <= Math.floor((ball.x + ball.r) / BLOCK); j++) {
+      c = castle[j]; if (!c) continue;
+      c.safe = Math.max(0, (c.safe || 0) - dt);
+      x = j * BLOCK + BLOCK / 2; top = env.H - bedAt(x) - c.h * STEP;
+      if (c.h <= 0.05 || c.safe || ball.y + ball.r < top) continue;
+      if (speed < 40) { ball.vx = ball.x < x ? -50 : 50; continue; }
+      c.h = Math.max(0, c.h - (speed > 280 ? 2 : 1)); c.safe = 0.25;
+      for (k = 0; k < 14; k++) crumbs.push({ x: x + env.rnd(-9, 9), y: top + env.rnd(0, 8), vx: ball.vx * 0.3 + env.rnd(-70, 70), vy: env.rnd(-150, -30), life: env.rnd(0.4, 0.9) });
+      ball.vx *= 0.75; ball.vy = Math.min(ball.vy, -90);
+    }
+  }
+
   function drawCastle(ctx) {
     var i, k, c, x, base, top, left, right;
     var face = env.dark ? "#d3ac63" : "#e6c47e", shade = "#a9813f";
@@ -148,7 +164,8 @@ Scenes.register("sun", function (env) {
       step(dt);
       if (!building && p.on && dist < ball.r + 10) { ball.vx = dx / (dist || 1) * 170 + p.vx * 14; ball.vy = Math.min(-150, dy / (dist || 1) * 170 + p.vy * 10); }
       ball.vy += 700 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.a += ball.vx * dt / ball.r;
-      var floats = d[i] > 3, floor = env.H - ground(i) - (floats ? d[i] - ball.r * 0.5 : 0) - ball.r;
+      smash(dt);
+      var floats = d[i] > 3, floor = env.H - bed[i] - (floats ? d[i] - ball.r * 0.5 : 0) - ball.r;
       if (ball.y > floor) {
         ball.y = floor; ball.vy = ball.vy > 60 ? -ball.vy * 0.55 : 0; ball.vx *= Math.exp(-1.2 * dt);
         if (floats) ball.vx += (flux[i] || 0) / (d[i] + 1) * dt * 3;   // carried by the water
@@ -160,6 +177,7 @@ Scenes.register("sun", function (env) {
       foam = foam.filter(function (f) { return f.life > 0; });
     },
     still: function () { clock = 3; },
+    toys: function () { return { ball: ball, castle: castle, block: BLOCK }; },   // for tools/test_beach.js
     water: function () { return { d: d, top: d.map(function (v, i) { return v > 0.6 ? ground(i) + v : 0; }) }; },   // for tools/test_beach.js
     draw: function (ctx) {
       var W = env.W, H = env.H, x, i, start, end;

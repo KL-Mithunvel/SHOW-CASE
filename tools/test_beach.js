@@ -22,4 +22,16 @@ for (const W of [390, 900, 1366, 2560]) {
   assert.ok(high < 75, "the water throws up spikes");
   assert.ok(reach < W * 0.68, "waves never climb the beach");
 }
+// the ball knocks a castle down
+const env = { W: 1366, H: 700, mobile: false, time: 0, speed: 1, reduce: false, dark: true, pointer: { x: -999, y: -999, vx: 0, vy: 0, on: false }, rnd: (a, b) => a + Math.random() * (b - a) };
+const s = factory(env);
+s.resize();
+const { ball, castle, block } = s.toys();
+for (let k = 0; k < 4; k++) { s.click(600, 660); s.release(); }
+const j = Math.floor(600 / block);
+assert.strictEqual(castle[j].h, 4);
+ball.x = 540; ball.y = 700 - 30 - ball.r; ball.vx = 420; ball.vy = 0;
+for (let t = 0; t < 30; t++) s.update(1 / 60);
+assert.ok(castle[j].h <= 2, "a fast ball should knock levels off");
+console.log("the ball knocks castles down");
 console.log("beach checks passed");
