@@ -1,6 +1,7 @@
 /* tick.js: Tick, grounded. He stands on the bottom edge of the window, near the right end, and stays there.
    He never climbs the page, never calls for attention and speaks only when clicked. Needs tick-art.js.
-   Tick.start({ season, weather, design, car }) -> { act(name), destroy() } */
+   Tick.start({ season, night, weather, design, car }) -> { act(name), destroy() }
+   At night he wears a nightcap and dozes until the pointer comes near. */
 (function (global) {
   "use strict";
   var doc = document;
@@ -56,6 +57,19 @@
     var pupils = root.querySelectorAll(".t-pupil");
     (WEAR[weather] || []).forEach(function (w) { tk.classList.add("w-" + w); });
 
+    /* ---------- night: dozing ---------- */
+    var asleep = false, dozeTimer = 0;
+    function doze() { asleep = true; face("sleepy"); tk.classList.add("w-zzz"); }
+    function wake(ms) {
+      if (asleep) { asleep = false; tk.classList.remove("w-zzz"); face("surprised", 700); }
+      clearTimeout(dozeTimer); dozeTimer = later(doze, ms || 5000);
+    }
+    if (opts.night) {
+      tk.classList.remove("w-hat", "w-cap", "w-flower", "w-shades");   // one thing on his head at a time
+      tk.classList.add("w-night");
+      doze();
+    }
+
     /* ---------- where he stands ---------- */
     var shift = 0;
     function home() { return global.innerWidth <= 700 ? (weather === "snow" ? 70 : 10) : (weather === "snow" ? 92 : 36); }
@@ -95,7 +109,7 @@
     var QUIET = ["phone", "phone", "phone", "yawn", "wink", "curious", "think", "joy", "tap", "wave", "sly"];
     function idle() {
       later(function () {
-        if (!doc.hidden && !tk.classList.contains("seated")) ACTS[Math.random() < 0.06 ? "walk" : QUIET[Math.floor(rand(0, QUIET.length))]]();
+        if (!doc.hidden && !asleep && !tk.classList.contains("seated")) ACTS[Math.random() < 0.06 ? "walk" : QUIET[Math.floor(rand(0, QUIET.length))]]();
         idle();
       }, rand(7000, 14000));
     }
@@ -105,7 +119,8 @@
     var sayTimer = 0;
     function speak() {
       var back = doc.querySelector(".pbar .back"), list = doc.getElementById("projects");
-      say.textContent = LINE[weather] || LINE.clear;
+      say.textContent = opts.night ? "It is late. Even clocks need sleep." : LINE[weather] || LINE.clear;
+      if (opts.night) wake(6000);
       if (back || list) {
         var a = doc.createElement("a");
         a.href = back ? back.getAttribute("href") + "#projects" : "#projects"; a.textContent = back ? "All projects" : "Back to the projects";
@@ -120,6 +135,7 @@
     function onMove(e) {
       var r = tk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.44);
       var d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(d / 160, 1) * 3.4;
+      if (opts.night && d < 170 && !tk.classList.contains("seated")) wake();
       for (var i = 0; i < pupils.length; i++) pupils[i].setAttribute("transform", "translate(" + (dx / d * k).toFixed(2) + " " + (dy / d * k).toFixed(2) + ")");
     }
 
@@ -159,7 +175,7 @@
     arrive();
 
     return {
-      act: function (name) { if (ACTS[name]) ACTS[name](); },
+      act: function (name) { if (!ACTS[name]) return; if (opts.night && name !== "blink") wake(); ACTS[name](); },
       destroy: function () {
         dead = true; timers.forEach(clearTimeout);
         global.removeEventListener("resize", place); global.removeEventListener("pointermove", onMove);

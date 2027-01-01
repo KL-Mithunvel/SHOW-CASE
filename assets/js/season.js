@@ -62,7 +62,7 @@
       return global.initSnow();
     }));
     list.push(load("tick-art.js").then(function () { return load("tick.js"); }).then(function () {
-      return global.Tick.start({ season: ctx.season, weather: ctx.weather, design: ctx.options.design, car: ctx.options.car });
+      return global.Tick.start({ season: ctx.season, night: ctx.night, weather: ctx.weather, design: ctx.options.design, car: ctx.options.car });
     }));
     return list;
   }
