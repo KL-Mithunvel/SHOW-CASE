@@ -112,6 +112,12 @@
     return el;
   }
 
+  function fromUrl() {   // previews: ?season=monsoon  ?region=south  ?time=night
+    var out = {}, q = new URLSearchParams(global.location.search);
+    ["season", "region", "time"].forEach(function (k) { if (q.get(k)) out[k] = q.get(k); });
+    return out;
+  }
+
   function start(opts) {
     stop();
     options = opts || {};
@@ -126,7 +132,7 @@
 
   function act(name) { if (running) running.items.forEach(function (item) { if (item.act) item.act(name); }); }
 
-  var Season = { act: act, SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
+  var Season = { act: act, fromUrl: fromUrl, SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
   if (typeof module === "object" && module.exports) module.exports = Season;
   else global.Season = Season;
 })(typeof window === "object" ? window : this);
