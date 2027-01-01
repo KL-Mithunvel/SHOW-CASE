@@ -31,6 +31,8 @@
     ".tick-root.seated .t-legs,.tick-root.seated .t-shadow{display:none}",
     "@media(prefers-reduced-motion:no-preference){",
     ".tick-root{transition:right 2.4s linear,transform .4s}",
+    ".tk.w-boat{animation:tick-bob 2.4s ease-in-out infinite;transform-origin:50% 90%}",
+    "@keyframes tick-bob{0%,100%{transform:translateY(1px) rotate(-2.5deg)}50%{transform:translateY(-4px) rotate(2.5deg)}}",
     ".tick-car.moving .tkc-wheel{animation:tk-spin .5s linear infinite reverse}",
     ".tk.walking .t-leg-l{animation:tick-step .4s ease-in-out infinite alternate}.tk.walking .t-leg-r{animation:tick-step .4s ease-in-out -.4s infinite alternate}",
     "@keyframes tick-step{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}",
