@@ -1,6 +1,6 @@
 /* season.js: decides which seasonal scene a visitor gets, and starts it.
    The place comes from the browser's time zone and the time from the visitor's clock. Nothing is sent anywhere.
-   Season.pick({ tz, date, region, season, time }) -> { region, season, night }   (every field is optional) */
+   Season.pick({ tz, date, region, season, time, event }) -> { region, season, night, event }   (every field is optional) */
 (function (global) {
   "use strict";
   var SOUTH = /^(Australia\/|Antarctica\/|America\/(Argentina\/|Buenos_Aires|Cordoba|Mendoza|Sao_Paulo|Montevideo|Santiago|Asuncion|La_Paz|Lima)|Pacific\/(Auckland|Chatham|Fiji)|Africa\/(Johannesburg|Maputo|Harare|Windhoek|Gaborone|Lusaka|Maseru|Mbabane)|Indian\/(Mauritius|Reunion|Antananarivo))/;
@@ -23,6 +23,12 @@
     return NORTHERN[region === "south" ? (m + 6) % 12 : m];
   }
   function isNight(date) { var h = date.getHours(); return h >= 22 || h < 6; }
+  function eventOf(date) {   // special days, on the visitor's own calendar; they are drawn on top of the season
+    var m = date.getMonth(), d = date.getDate();
+    if ((m === 11 && d === 31) || (m === 0 && d <= 2)) return "newyear";
+    if (m === 0 && d === 27) return "birthday";
+    return null;
+  }
   function zone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
 
   function pick(o) {
@@ -31,7 +37,8 @@
     var region = o.region || regionOf(o.tz !== undefined ? o.tz : zone());
     var season = SEASONS.indexOf(o.season) >= 0 ? o.season : seasonOf(region, date);
     var night = o.time === "night" ? true : o.time === "day" ? false : isNight(date);
-    return { region: region, season: season, night: night };
+    var event = o.event === "none" ? null : o.event === "newyear" || o.event === "birthday" ? o.event : eventOf(date);
+    return { region: region, season: season, night: night, event: event };
   }
 
   /* ---------- running a scene in the browser ---------- */
@@ -65,17 +72,20 @@
     else if (ctx.weather !== "clear") list.push(load("scene.js").then(function () { return load("seasons/" + ctx.weather + ".js"); }).then(function () {
       return global.Scenes.start(ctx.weather, { speed: ctx.speed });
     }));
+    if (ctx.event) list.push(load("scene.js").then(function () { return load("events/" + ctx.event + ".js"); }).then(function () {
+      return global.Scenes.start(ctx.event, { speed: ctx.speed });
+    }));
     var parked, whenParked = new Promise(function (ok) { parked = ok; });
     list.push(whenParked.then(function () { return load("arcade.js"); }).then(function () { return global.Arcade.start({ weather: ctx.weather }); }));
     list.push(load("tick-art.js").then(function () { return load("tick.js"); }).then(function () {
-      return global.Tick.start({ season: ctx.season, night: ctx.night, weather: ctx.weather, design: ctx.options.design || DESIGN[ctx.weather] || "bell", car: ctx.options.car, onParked: parked });
+      return global.Tick.start({ season: ctx.season, night: ctx.night, event: ctx.event, weather: ctx.weather, design: ctx.options.design || DESIGN[ctx.weather] || "bell", car: ctx.options.car, onParked: parked });
     }));
     return list;
   }
 
   function run() {
     var p = pick(options), run_ = { items: [], dead: false };
-    var ctx = { season: p.season, night: p.night, region: p.region, weather: options.weather || WEATHER[p.season], speed: options.speed || 1, options: options };
+    var ctx = { event: p.event, season: p.season, night: p.night, region: p.region, weather: options.weather || WEATHER[p.season], speed: options.speed || 1, options: options };
     running = run_;
     parts(ctx).forEach(function (job) {
       job.then(function (item) {
@@ -115,7 +125,7 @@
 
   function fromUrl() {   // previews: ?season=monsoon  ?region=south  ?time=night
     var out = {}, q = new URLSearchParams(global.location.search);
-    ["season", "region", "time"].forEach(function (k) { if (q.get(k)) out[k] = q.get(k); });
+    ["season", "region", "time", "event"].forEach(function (k) { if (q.get(k)) out[k] = q.get(k); });
     return out;
   }
 
@@ -133,7 +143,7 @@
 
   function act(name) { if (running) running.items.forEach(function (item) { if (item.act) item.act(name); }); }
 
-  var Season = { act: act, fromUrl: fromUrl, SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
+  var Season = { act: act, eventOf: eventOf, fromUrl: fromUrl, SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
   if (typeof module === "object" && module.exports) module.exports = Season;
   else global.Season = Season;
 })(typeof window === "object" ? window : this);

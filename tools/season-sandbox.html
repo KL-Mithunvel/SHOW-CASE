@@ -21,6 +21,7 @@
   <label>Time <input type="time" name="clock" value="12:00"></label>
   <label>Weather <select name="weather"><option value="">follow the season</option><option value="snow">snow</option><option value="petals">petals</option>
     <option value="sun">sun</option><option value="rain">rain</option><option value="leaves">leaves</option><option value="clear">clear</option></select></label>
+  <label>Special day <select name="event"><option value="">follow the date</option><option value="none">none</option><option value="newyear">New Year</option><option value="birthday">birthday (27 Jan)</option></select></label>
   <label>Theme <select name="theme"><option>dark</option><option>light</option></select></label>
   <label>Screen <select name="width"><option value="100%">desktop</option><option value="390px">phone</option></select></label>
   <label>Tick <select name="design"><option value="">by season</option><option value="bell">A: twin bell</option><option value="classic">B: classic</option><option value="pocket">C: pocket watch</option></select></label>
@@ -44,10 +45,11 @@
   }
   function show() {
     var p = Season.pick(chosen());
-    out.textContent = "This visitor gets: " + p.season + (p.night ? ", night" : ", day") + " (" + p.region + " calendar)";
+    out.textContent = "This visitor gets: " + p.season + (p.night ? ", night" : ", day") + " (" + p.region + " calendar)" + (f.event.value !== "none" && (f.event.value || p.event) ? ", plus " + (f.event.value || p.event) : "");
     var q = new URLSearchParams({ tz: f.tz.value, date: f.date.value + "T" + (f.clock.value || "12:00"), theme: f.theme.value, speed: f.speed.value, design: f.design.value });
     if (f.car.checked) q.set("car", "1"); else q.set("car", "0");
     if (f.weather.value) q.set("weather", f.weather.value);
+    if (f.event.value) q.set("event", f.event.value);
     if (f.reduce.checked) q.set("reduce", "1");
     var stage = document.getElementById("stage");
     stage.style.width = f.width.value;

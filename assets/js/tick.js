@@ -1,6 +1,6 @@
 /* tick.js: Tick, grounded. He stands on the bottom edge of the window, near the left end, and stays there.
    He never climbs the page, never calls for attention and speaks only when clicked. Needs tick-art.js.
-   Tick.start({ season, night, weather, design, car }) -> { act(name), destroy() }
+   Tick.start({ season, night, event, weather, design, car }) -> { act(name), destroy() }
    At night he wears a nightcap and dozes until the pointer comes near. */
 (function (global) {
   "use strict";
@@ -60,6 +60,12 @@
     var pupils = root.querySelectorAll(".t-pupil");
     (WEAR[weather] || []).forEach(function (w) { tk.classList.add("w-" + w); });
 
+    /* ---------- special days ---------- */
+    var WISH = { newyear: "Happy New Year! Same clock, new year.", birthday: "It is my maker's birthday today. Cake for everyone." };
+    if (opts.event) tk.classList.remove("w-hat", "w-cap", "w-flower");
+    if (opts.event) tk.classList.add("w-party");
+    if (opts.event === "birthday") { tk.classList.remove("w-coconut"); tk.classList.add("w-cake"); }
+
     /* ---------- night: dozing ---------- */
     var asleep = false, dozeTimer = 0;
     function doze() { asleep = true; face("sleepy"); tk.classList.add("w-zzz"); }
@@ -68,7 +74,7 @@
       clearTimeout(dozeTimer); dozeTimer = later(doze, ms || 5000);
     }
     if (opts.night) {
-      tk.classList.remove("w-hat", "w-cap", "w-flower", "w-shades");   // one thing on his head at a time
+      tk.classList.remove("w-hat", "w-cap", "w-flower", "w-shades", "w-party");   // one thing on his head at a time
       tk.classList.add("w-night");
       doze();
     }
@@ -78,8 +84,8 @@
     function home() { return global.innerWidth <= 700 ? 8 : 16; }   // the left end; the snowman and the sea have the right
     function place() {
       root.style.left = (home() + shift) + "px";
-      var main = doc.querySelector("main");
-      root.classList.toggle("tight", !!main && main.getBoundingClientRect().left < home() + root.offsetWidth);   // text under him: get smaller
+      var text = doc.querySelector("main h1, main p");
+      root.classList.toggle("tight", !!text && text.getBoundingClientRect().left < home() + root.offsetWidth);   // text under him: get smaller
     }
 
     function later(fn, ms) { var t = setTimeout(function () { if (!dead) fn(); }, ms); timers.push(t); return t; }
@@ -122,7 +128,7 @@
     var sayTimer = 0;
     function speak() {
       var back = doc.querySelector(".pbar .back"), list = doc.getElementById("projects");
-      say.textContent = opts.night ? "It is late. Even clocks need sleep." : LINE[weather] || LINE.clear;
+      say.textContent = WISH[opts.event] || (opts.night ? "It is late. Even clocks need sleep." : LINE[weather] || LINE.clear);
       if (opts.night) wake(6000);
       if (back || list) {
         var a = doc.createElement("a");

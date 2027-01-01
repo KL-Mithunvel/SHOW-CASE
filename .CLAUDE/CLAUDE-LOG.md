@@ -1,5 +1,13 @@
 # Claude Log
 
+## 2027-01-02 (later) — Owner review changes: Tick on the left, real beach, New Year and birthday
+- Tick and the arcade cabinet now stand bottom left in every season; twin-bell Tick in winter, pocket watch in spring.
+- Summer rebuilt: shallow-water sea on the right, sandcastles (press to build, drag for a row) that the waves wear down. `node tools/test_beach.js` checks the sea stays stable.
+- Cabinet rides a raft in the monsoon and a sled in winter; flood shallower; autumn starts with leaves on the ground and adds a few over time.
+- `assets/js/events/`: New Year (31 Dec to 2 Jan) fireworks, 27 January birthday balloons and confetti. Preview with `?event=newyear` or `?event=birthday`.
+- Ideas not built: Pongal, Diwali, Independence Day, Engineers' Day, project anniversaries.
+- Committed on main; not pushed or released.
+
 ## 2027-01-02 — Seasonal scenes, grounded Tick, arcade game, visit counting
 - `assets/js/season.js` picks the scene from the browser time zone and date (India, northern, southern calendars) and night mode (22:00 to 06:00). Previews: `?season=`, `?region=`, `?time=night`.
 - Winter is `snow.js`; spring, summer, monsoon and autumn are `assets/js/seasons/*.js` on `scene.js`. Tick (`tick.js`, art in `tick-art.js`, twin-bell design chosen by Claude, owner may switch) stays at the bottom. `arcade.js` is the cabinet and Tile Sorter. `mascot.js` is kept, not loaded.

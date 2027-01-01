@@ -35,7 +35,7 @@
   window.addEventListener("message", function (e) { if (e.data && e.data.act) Season.act(e.data.act); });   // sandbox buttons
   Season.start({
     tz: q.get("tz") || undefined, date: q.get("date") ? new Date(q.get("date")) : undefined,
-    season: q.get("season") || undefined, time: q.get("time") || undefined, weather: q.get("weather") || undefined,
+    season: q.get("season") || undefined, time: q.get("time") || undefined, event: q.get("event") || undefined, weather: q.get("weather") || undefined,
     speed: +q.get("speed") || 1, design: q.get("design") || undefined, car: q.get("car") || undefined
   });
 </script>

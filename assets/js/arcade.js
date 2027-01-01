@@ -79,9 +79,10 @@
     cab.type = "button"; cab.className = "arc-cab" + (opts.weather === "rain" || opts.weather === "snow" ? " in-" + opts.weather : ""); cab.title = "Play Tile Sorter"; cab.setAttribute("aria-label", "Play Tile Sorter"); cab.innerHTML = CAB;
     doc.body.appendChild(cab);
     function place() { var narrow = global.innerWidth <= 700; cab.style.left = (narrow ? 106 : 150) + "px"; }   // beside Tick on the left, clear of the spot he walks to
-    function fit() {   // phones have no empty margin: the cabinet shows only at the end of the page, so it never sits on text
+    function fit() {   // it shows where the left margin has room for it, and otherwise only at the end of the page, so it is not over text
       var end = global.innerHeight + global.scrollY >= doc.documentElement.scrollHeight - 60;
-      cab.style.display = global.innerWidth > 700 || end ? "" : "none";
+      var text = doc.querySelector("main h1, main p"), room = global.innerWidth > 700 && (!text || text.getBoundingClientRect().left >= 214);
+      cab.style.display = room || end ? "" : "none";
     }
     place(); fit(); global.addEventListener("resize", place); global.addEventListener("resize", fit);
     global.addEventListener("scroll", fit, { passive: true });
