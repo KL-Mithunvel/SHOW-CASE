@@ -64,8 +64,10 @@
     else if (ctx.weather !== "clear") list.push(load("scene.js").then(function () { return load("seasons/" + ctx.weather + ".js"); }).then(function () {
       return global.Scenes.start(ctx.weather, { speed: ctx.speed });
     }));
+    var parked, whenParked = new Promise(function (ok) { parked = ok; });
+    list.push(whenParked.then(function () { return load("arcade.js"); }).then(function () { return global.Arcade.start({ weather: ctx.weather }); }));
     list.push(load("tick-art.js").then(function () { return load("tick.js"); }).then(function () {
-      return global.Tick.start({ season: ctx.season, night: ctx.night, weather: ctx.weather, design: ctx.options.design, car: ctx.options.car });
+      return global.Tick.start({ season: ctx.season, night: ctx.night, weather: ctx.weather, design: ctx.options.design, car: ctx.options.car, onParked: parked });
     }));
     return list;
   }
