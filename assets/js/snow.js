@@ -19,7 +19,7 @@
      - Snowballs: press in the snow and drag along the floor to pick snow up and roll it into a ball that grows as it rolls.
        Lift it off the floor to carry it; let go while moving to throw it. Thrown balls bounce and roll, hard hits splat
        into powder, and a ball hitting the snowman knocks him over (he hops). Click a resting ball to pick it up again.
-     - A small hand-drawn snowman stands near the right end of the pile: it leans toward the pointer, and clicking him
+     - A small hand-drawn snowman stands near the right end of the pile: its eyes and nose follow the pointer, and clicking him
        makes him throw a snowball.
      - Pauses while the tab is hidden. With prefers-reduced-motion it only draws the static pile and snowman.
      - Light and dark pages: colours follow the page background (re-read when data-theme or the class on <html> changes).
@@ -91,6 +91,8 @@
     snowmanSink: 4,            // px the base sinks into the snow
     snowmanReach: 26,          // px, half-width of the hover/click area
     tilt: 0.13,                // rad, lean toward the pointer on hover
+    lookSoft: 40,              // px, how gently he turns when the pointer is close to his face
+    lookRate: 9,               // 1/s, how fast his eyes and nose follow the pointer
     hopSpeed: 330,             // px/s, upward speed of a hop
     springK: 190, springC: 9,  // damped spring pulling the snowman back to the ground
     shakeBurst: [10, 16],      // powder shaken off when a ball hits him
@@ -314,15 +316,13 @@
     var P_BODY = [new Path2D("M11 60 C10 48 20 41 30 41 C41 41 50 49 49 60 C48 72 40 79 30 79 C20 79 12 72 11 60 Z"),
                   new Path2D("M17 30 C16 21 22 17 30 17 C38 17 44 22 43 30 C42 38 37 43 30 43 C23 43 18 38 17 30 Z")];
     var P_ARMS = new Path2D("M14 55 L2 46 M7 49.5 L4 43 M46 55 L58 48 M53 50.5 L56 44");
-    var P_NOSE = new Path2D("M29 30.5 L41.5 33.2 L29 35 Z");
     var P_SCARF = new Path2D("M17.5 41.5 C25 46.5 35 46.5 42.5 41.5 L43.5 47 C35 52 25 52 16.5 47 Z");
     var P_TAIL = new Path2D("M36 49.5 L41.5 48.5 L44 62 L38.5 61.5 Z");
     var P_STRIPE = new Path2D("M19 44.5 C25 48.5 35 48.5 41 44.5");
     var P_TAIL_STRIPE = new Path2D("M37.5 55 L42.5 54.3");
-    var P_EYES = new Path2D("M26.6 27.6 m-1.7 0 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 M34.4 27.6 m-1.7 0 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0");
     var P_BUTTONS = new Path2D("M30 58 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M30 66 m-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0");
     var SM_UNIT_H = 62, SM_BASE_Y = 79;   // the drawing runs from y=17 (top) to y=79 (bottom)
-    var smX = 0, smGround = 0, smOff = 0, smVel = 0, smTilt = 0, smHover = false, smInit = false, smWind = 0;
+    var smX = 0, smGround = 0, smOff = 0, smVel = 0, smTilt = 0, smHover = false, smInit = false, smWind = 0, smLookX = 0, smLookY = 0;
 
     function updateSnowman(dt) {
       if (!pileOn) return;
@@ -338,11 +338,29 @@
       smWind = windAt(smX);
       f = (smHover ? (pX > smX ? C.tilt : -C.tilt) : 0) + Math.max(-0.12, Math.min(0.12, smWind * C.lean));
       smTilt += (f - smTilt) * (1 - Math.exp(-10 * dt));
+      // look: a direction (-1..1 each way) from his face to the pointer, anywhere in the window; ahead when it is gone
+      var lx = 0, ly = 0, dx, dy, d, k = 1 - Math.exp(-C.lookRate * dt);
+      if (pActive) {
+        dx = pX - smX; dy = pY - (smGround + smOff - (SM_BASE_Y - 31) * s);
+        d = Math.sqrt(dx * dx + dy * dy + C.lookSoft * C.lookSoft); lx = dx / d; ly = dy / d;
+      }
+      smLookX += (lx - smLookX) * k; smLookY += (ly - smLookY) * k;
       // hop: a damped spring pulls smOff back to 0 (negative = up); it never sinks below the ground
       smVel += (-C.springK * smOff - C.springC * smVel) * dt;
       smOff += smVel * dt;
       if (smOff > 0) { smOff = 0; if (smVel > 0) smVel *= -0.25; }
       if (Math.abs(smOff) < 0.01 && Math.abs(smVel) < 0.5) { smOff = 0; smVel = 0; }
+    }
+    function drawFace() {   // eyes and carrot nose, turned toward smLookX / smLookY
+      var lx = smLookX, ly = smLookY, ex = 30.5 + lx * 3.5, ey = 27.6 + ly * 2.5, i;
+      ctx.fillStyle = "#2c2a2a";
+      for (i = -1; i <= 1; i += 2) { ctx.beginPath(); ctx.arc(ex + i * 3.9, ey, 1.7, 0, TAU); ctx.fill(); }
+      // the nose points at the pointer: long when he looks aside, short when he looks straight out
+      var bx0 = 30 + lx * 4, by0 = 32 + ly * 3, vx = lx * 13, vy = ly * (ly < 0 ? 6 : 11) + 1.5, len = Math.sqrt(vx * vx + vy * vy) || 1;
+      var ox = -vy / len * 2.5, oy = vx / len * 2.5;
+      ctx.fillStyle = "#f08a24";
+      ctx.beginPath(); ctx.moveTo(bx0 + ox, by0 + oy); ctx.lineTo(bx0 + vx, by0 + vy); ctx.lineTo(bx0 - ox, by0 - oy); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx0, by0, 2.5, 0, TAU); ctx.fill();
     }
     function drawSnowman() {
       if (!pileOn || !smInit) return;
@@ -358,15 +376,17 @@
       ctx.strokeStyle = "#6b4a2b"; ctx.lineWidth = 2; ctx.stroke(P_ARMS);
       ctx.fillStyle = pal.body; ctx.strokeStyle = pal.line; ctx.lineWidth = 1.1;
       ctx.fill(P_BODY[0]); ctx.stroke(P_BODY[0]); ctx.fill(P_BODY[1]); ctx.stroke(P_BODY[1]);
-      ctx.fillStyle = "#2c2a2a"; ctx.fill(P_EYES); ctx.fill(P_BUTTONS);
+      ctx.fillStyle = "#2c2a2a"; ctx.fill(P_BUTTONS);
       ctx.fillStyle = "#e8731a"; ctx.fill(P_SCARF);
       ctx.strokeStyle = "#b8540e"; ctx.lineWidth = 1; ctx.stroke(P_STRIPE);
       // the scarf tail streams out downwind and flutters in a gust
       var aw = smWind < 0 ? -smWind : smWind, sw = -smWind * C.scarf + Math.sin(time * 11 + 1) * 0.11 * Math.min(1, aw / 60);
       if (sw > 1.35) sw = 1.35; else if (sw < -1.35) sw = -1.35;
+      ctx.save();   // the swing is for the tail only, not the face
       ctx.translate(36.5, 49); ctx.rotate(sw); ctx.translate(-36.5, -49);
       ctx.fillStyle = "#e8731a"; ctx.fill(P_TAIL); ctx.strokeStyle = "#b8540e"; ctx.stroke(P_TAIL_STRIPE);
-      ctx.fillStyle = "#f08a24"; ctx.fill(P_NOSE);
+      ctx.restore();
+      drawFace();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     function snowmanHit(x, y) {

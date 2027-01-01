@@ -3,6 +3,7 @@
 ## 2027-01-01 — Snow and snowman changes (three phases, one commit each)
 - Phase 1: heavier snowfall, 120 flakes on desktop and 50 on mobile (was 80 and 35). Headless Chrome: 61 fps, no page errors.
 - Phase 2: the whole floor now rises evenly (`rise`, 20 px a minute) up to `pileCap` (40 px), so flakes no longer make bumps; wind drift of floor snow removed; new sessionStorage key so old bumpy floors are dropped. Headless: level at 11.9 px after 30 s, 40 px everywhere after about 2 minutes, grooves carved by the pointer filled back in.
+- Phase 3: the snowman's eyes and carrot nose now follow the pointer anywhere in the window and face front when it leaves (`lookSoft`, `lookRate`); fixed the nose swinging with the scarf tail. Headless screenshots: left, right, above, up-left, pointer gone, light theme. Not checked with a real mouse or touch.
 
 ## 2026-12-16 — JHU MSE Robotics CV and Sample of Work
 - Added `signature` and `paper` profile options to the CV generator (24 tests pass) and the profile `jhu-mse-robotics`; data and the work-sample page are in `showcase-private/cv/`.
