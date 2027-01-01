@@ -34,7 +34,89 @@
     return { region: region, season: season, night: night };
   }
 
-  var Season = { SEASONS: SEASONS, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick };
+  /* ---------- running a scene in the browser ---------- */
+  var WEATHER = { winter: "snow", spring: "petals", summer: "sun", monsoon: "rain", autumn: "leaves" };
+  var OFF_KEY = "season-off";
+  var doc = global.document;
+  var HERE = doc && doc.currentScript && doc.currentScript.src;
+  var loaded = {}, running = null, options = null;
+
+  function load(file) {   // each script is fetched once; the promise resolves when it has run
+    if (!loaded[file]) loaded[file] = new Promise(function (ok, fail) {
+      var el = doc.createElement("script");
+      el.src = new URL(file, HERE).href; el.onload = ok; el.onerror = fail;
+      doc.head.appendChild(el);
+    });
+    return loaded[file];
+  }
+  function stored(val) {
+    try { if (val === undefined) return global.localStorage.getItem(OFF_KEY); global.localStorage.setItem(OFF_KEY, val); } catch (e) { /* storage blocked */ }
+    return null;
+  }
+
+  /* Each part returns something with destroy(), or nothing. */
+  function parts(ctx) {
+    var list = [];
+    if (ctx.weather === "snow") list.push(load("snow.js").then(function () {
+      global.initSnow.CONFIG.rise = 20 * ctx.speed;
+      return global.initSnow();
+    }));
+    return list;
+  }
+
+  function run() {
+    var p = pick(options), run_ = { items: [], dead: false };
+    var ctx = { season: p.season, night: p.night, region: p.region, weather: options.weather || WEATHER[p.season], speed: options.speed || 1, options: options };
+    running = run_;
+    parts(ctx).forEach(function (job) {
+      job.then(function (item) {
+        if (!item) return;
+        if (run_.dead) item.destroy(); else run_.items.push(item);
+      }).catch(function (e) { console.warn("season: a part did not start", e); });
+    });
+  }
+  function halt() {
+    if (!running) return;
+    running.dead = true;
+    running.items.forEach(function (item) { item.destroy(); });
+    running = null;
+  }
+
+  function button() {   // one on/off switch for the whole scene, next to the theme controls
+    var slot = doc.querySelector(".side .tools") || doc.querySelector(".pbar .pwrap");
+    var el = doc.createElement("button");
+    el.type = "button";
+    el.className = "season-tog " + (slot && slot.classList.contains("pwrap") ? "pbtn" : "tool-btn");
+    el.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+      '<circle cx="12" cy="13" r="7"/><path d="M12 13V9.5M12 13l2.5 1.5M4.5 6.5l3-2.5M19.5 6.5l-3-2.5M8 19.5l-1.5 2M16 19.5l1.5 2"/><path class="season-slash" d="M4 4l16 17"/></svg>';
+    if (slot) slot.insertBefore(el, slot.querySelector(".pbtn.theme") || slot.firstChild);
+    else { el.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:9995"; doc.body.appendChild(el); }
+    function sync() {
+      var on = stored() !== "1", label = on ? "Turn the seasonal scene off" : "Turn the seasonal scene on";
+      el.setAttribute("aria-pressed", String(on)); el.setAttribute("aria-label", label); el.title = label;
+      el.querySelector(".season-slash").style.display = on ? "none" : "";
+    }
+    el.addEventListener("click", function () {
+      if (stored() === "1") { stored("0"); run(); } else { stored("1"); halt(); }
+      sync();
+    });
+    sync();
+    return el;
+  }
+
+  function start(opts) {
+    stop();
+    options = opts || {};
+    options.button = button();
+    if (stored() !== "1") run();
+  }
+  function stop() {
+    halt();
+    if (options && options.button) options.button.remove();
+    options = null;
+  }
+
+  var Season = { SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
   if (typeof module === "object" && module.exports) module.exports = Season;
   else global.Season = Season;
 })(typeof window === "object" ? window : this);
