@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tick designs</title>
+<style>
+  body{margin:0;padding:1rem;background:#1d1e24;color:#eee;font:14px system-ui,sans-serif}
+  button{font:inherit;background:#22242c;color:#eee;border:1px solid #444;border-radius:6px;padding:.2rem .6rem;margin:0 .2rem .4rem 0;cursor:pointer}
+  button[aria-pressed=true]{background:#0b7a6f}
+  #row{display:flex;gap:3rem;flex-wrap:wrap;margin-top:1rem} figure{margin:0;text-align:center} .tk{width:210px;height:255px}
+  .small{width:84px;height:102px}
+</style>
+</head>
+<body>
+<p>Faces (one at a time): <span id="faces"></span></p>
+<p>Costumes (combine): <span id="costumes"></span></p>
+<div id="row"></div>
+<script src="../assets/js/tick-art.js"></script>
+<script>
+  var style = document.createElement("style"); style.textContent = TickArt.css; document.head.appendChild(style);
+  var names = { bell: "A: twin bell (used by default)", classic: "B: classic orange", pocket: "C: pocket watch" };
+  TickArt.DESIGNS.forEach(function (d) {
+    document.getElementById("row").insertAdjacentHTML("beforeend", "<figure><div class='tk'>" + TickArt.svg(d) + "</div><div class='tk small'>" + TickArt.svg(d) + "</div><figcaption>" + names[d] + "</figcaption></figure>");
+  });
+  function each(fn) { document.querySelectorAll(".tk").forEach(fn); }
+  function add(into, label, click) {
+    var b = document.createElement("button"); b.textContent = label; b.setAttribute("aria-pressed", "false");
+    b.onclick = function () { click(b); }; document.getElementById(into).appendChild(b);
+  }
+  ["normal"].concat(TickArt.FACES).forEach(function (f) {
+    add("faces", f, function () { each(function (t) { t.classList.remove.apply(t.classList, TickArt.FACES); if (f !== "normal") t.classList.add(f); }); });
+  });
+  TickArt.COSTUMES.forEach(function (c) {
+    add("costumes", c, function (b) { var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); each(function (t) { t.classList.toggle("w-" + c, on); }); });
+  });
+</script>
+</body>
+</html>

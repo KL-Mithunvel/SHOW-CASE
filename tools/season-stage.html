@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Season stage (inside the sandbox)</title>
+<style>
+  :root{--bg:#1d1e24;--text:#ececf1;--muted:#9a9bab;--accent:#35d0c0;--border:#34353f}
+  html[data-theme="light"]{--bg:#ffffff;--text:#1d1e24;--muted:#5f6070;--accent:#0b7a6f;--border:#e4e4ea}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}
+  .side .tools{position:fixed;top:10px;left:10px;display:flex;gap:.4rem}
+  .tool-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:.25rem .45rem;cursor:pointer}
+  main{max-width:680px;margin:0 auto;padding:60px 20px}
+  h2{color:var(--accent);margin:1.6rem 0 .2rem;font-size:1.05rem} p{margin:.2rem 0;color:var(--muted)}
+</style>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.documentElement.setAttribute("data-theme", q.get("theme") || "dark");
+  if (q.get("reduce") === "1") {   // pretend the visitor asked for reduced motion
+    var real = window.matchMedia.bind(window);
+    window.matchMedia = function (s) {
+      return /prefers-reduced-motion/.test(s) ? { matches: /reduce/.test(s), addEventListener: function () {}, addListener: function () {} } : real(s);
+    };
+  }
+</script>
+</head>
+<body>
+<div class="side"><div class="tools"></div></div>
+<main id="projects"><h1>Stand-in page</h1></main>
+<script>
+  for (var i = 1; i <= 8; i++) document.querySelector("main").insertAdjacentHTML("beforeend",
+    "<h2>Project " + i + "</h2><p>A few lines of text stand in for a real project entry, so you can see whether a scene gets in the way of reading it while you scroll.</p>");
+</script>
+<script src="../assets/js/season.js"></script>
+<script>
+  window.addEventListener("message", function (e) { if (e.data && e.data.act) Season.act(e.data.act); });   // sandbox buttons
+  Season.start({
+    tz: q.get("tz") || undefined, date: q.get("date") ? new Date(q.get("date")) : undefined,
+    season: q.get("season") || undefined, time: q.get("time") || undefined, event: q.get("event") || undefined, weather: q.get("weather") || undefined,
+    speed: +q.get("speed") || 1, design: q.get("design") || undefined, car: q.get("car") || undefined
+  });
+</script>
+</body>
+</html>

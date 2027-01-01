@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Season sandbox</title>
+<style>
+  body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#14151a;color:#eee;display:flex;flex-direction:column;height:100vh}
+  form{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;padding:.7rem 1rem;border-bottom:1px solid #333;align-items:center}
+  label{display:inline-flex;gap:.35rem;align-items:center}
+  select,input,button{font:inherit;background:#22242c;color:#eee;border:1px solid #444;border-radius:6px;padding:.15rem .4rem}
+  #out{padding:.4rem 1rem;color:#7fe0d0}
+</style>
+</head>
+<body>
+<form id="f">
+  <label>Visitor is in <select name="tz">
+    <option value="Asia/Kolkata">India</option><option value="Europe/Berlin">Germany</option><option value="America/New_York">USA</option>
+    <option value="Asia/Tokyo">Japan</option><option value="Australia/Sydney">Australia</option><option value="America/Sao_Paulo">Brazil</option>
+  </select></label>
+  <label>Date <input type="date" name="date"></label>
+  <label>Time <input type="time" name="clock" value="12:00"></label>
+  <label>Weather <select name="weather"><option value="">follow the date</option><option value="snow">snow</option><option value="petals">petals</option>
+    <option value="sun">sun</option><option value="rain">rain</option><option value="leaves">leaves</option><option value="clear">clear</option></select></label>
+  <label>Special day <select name="event"><option value="">follow the date</option><option value="none">none</option><option value="newyear">New Year</option><option value="birthday">birthday (27 Jan)</option><option value="pongal">Pongal</option><option value="diwali">Diwali</option><option value="engineers">Engineers' Day</option><option value="halloween">Halloween</option><option value="christmas">Christmas</option><option value="piday">Pi Day</option><option value="environment">Environment Day</option><option value="spaceweek">Space Week</option></select></label>
+  <label>Theme <select name="theme"><option>dark</option><option>light</option></select></label>
+  <label>Screen <select name="width"><option value="100%">desktop</option><option value="390px">phone</option></select></label>
+  <label>Tick <select name="design"><option value="">by season</option><option value="bell">A: twin bell</option><option value="classic">B: classic</option><option value="pocket">C: pocket watch</option></select></label>
+  <label>Speed <select name="speed"><option value="1">normal</option><option value="8">8x</option><option value="30">30x</option></select></label>
+  <label><input type="checkbox" name="reduce"> reduced motion</label>
+  <label><input type="checkbox" name="car"> drive in by car</label>
+  <button type="button" id="replay">Replay</button>
+  <button type="button" id="forget">Forget off switch and floor</button>
+</form>
+<div id="out"></div>
+<div id="acts" style="padding:0 1rem .4rem">Make Tick: </div>
+<div style="padding:0 1rem .4rem"><a href="tick-designs.html" style="color:#7fe0d0">Tick designs, faces and costumes</a></div>
+<iframe id="stage" title="Preview" style="flex:1;border:0;align-self:center;width:100%"></iframe>
+<script src="../assets/js/season.js"></script>
+<script>
+  var f = document.getElementById("f"), out = document.getElementById("out");
+  f.date.value = new Date().toISOString().slice(0, 10);
+  function chosen() {
+    var d = f.date.value.split("-"), t = f.clock.value.split(":");
+    return { tz: f.tz.value, date: new Date(+d[0], d[1] - 1, +d[2], +t[0] || 0, +t[1] || 0) };
+  }
+  function show() {
+    var p = Season.pick(chosen());
+    out.textContent = "This visitor gets: " + p.season + (p.night ? ", night" : ", day") + " (" + p.region + " calendar)" + (f.event.value !== "none" && (f.event.value || p.event) ? ", plus " + (f.event.value || p.event) : "");
+    var q = new URLSearchParams({ tz: f.tz.value, date: f.date.value + "T" + (f.clock.value || "12:00"), theme: f.theme.value, speed: f.speed.value, design: f.design.value });
+    if (f.car.checked) q.set("car", "1"); else q.set("car", "0");
+    if (f.weather.value) q.set("weather", f.weather.value);
+    if (f.event.value) q.set("event", f.event.value);
+    if (f.reduce.checked) q.set("reduce", "1");
+    var stage = document.getElementById("stage");
+    stage.style.width = f.width.value;
+    stage.src = "season-stage.html?" + q;
+  }
+  f.addEventListener("change", show); show();
+  ["talk", "blink", "phone", "yawn", "wink", "curious", "think", "joy", "sly", "love", "wave", "tap", "walk"].forEach(function (name) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = name; b.style.marginRight = ".25rem";
+    b.onclick = function () { document.getElementById("stage").contentWindow.postMessage({ act: name }, "*"); };
+    document.getElementById("acts").appendChild(b);
+  });
+  document.getElementById("replay").onclick = show;
+  document.getElementById("forget").onclick = function () { localStorage.removeItem("season-off"); sessionStorage.clear(); show(); };
+</script>
+</body>
+</html>

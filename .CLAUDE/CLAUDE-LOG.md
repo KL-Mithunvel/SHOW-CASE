@@ -1,5 +1,28 @@
 # Claude Log
 
+## 2027-01-02 (later) — Owner review changes: Tick on the left, real beach, New Year and birthday
+- Tick and the arcade cabinet now stand bottom left in every season; twin-bell Tick in winter, pocket watch in spring.
+- Summer rebuilt: shallow-water sea on the right, sandcastles (press to build, drag for a row) that the waves wear down. `node tools/test_beach.js` checks the sea stays stable.
+- The beach ball smashes sandcastles.
+- Cabinet rides a raft in the monsoon and a sled in winter; flood shallower; autumn starts with leaves on the ground and adds a few over time.
+- `assets/js/events/`: New Year (31 Dec to 2 Jan) fireworks, 27 January birthday balloons and confetti. Preview with `?event=newyear` or `?event=birthday`.
+- Weather on special days (`weatherFor` in `season.js`): Christmas keeps the snow everywhere; every other special day has a clear page.
+- Also built: Pongal (14 to 17 Jan), Diwali (a day either side; dates for 2026 to 2032 in `season.js`), Engineers' Day (15 Sep), Halloween (29 to 31 Oct), Christmas (24 to 26 Dec). Added after: Pi Day (14 Mar), Environment Day (5 Jun), Space Week (4 to 10 Oct). The owner also named 4 February; what it is has not been said yet.
+- Committed on main; not pushed or released.
+
+## 2027-01-02 — Seasonal scenes, grounded Tick, arcade game, visit counting
+- `assets/js/season.js` picks the scene from the browser time zone and date (India, northern, southern calendars) and night mode (22:00 to 06:00). Previews: `?season=`, `?region=`, `?time=night`.
+- Winter is `snow.js`; spring, summer, monsoon and autumn are `assets/js/seasons/*.js` on `scene.js`. Tick (`tick.js`, art in `tick-art.js`, twin-bell design chosen by Claude, owner may switch) stays at the bottom. `arcade.js` is the cabinet and Tile Sorter. `mascot.js` is kept, not loaded.
+- GoatCounter (account `mithunvelkl`) added to the landing and project pages.
+- Sandbox: `tools/season-sandbox.html`. Tests: `node tools/test_season.js`, `node tools/test_arcade.js`.
+- Checked headless (Chrome): all 9 pages load with no errors at 61 fps. Not checked: a real mouse or touch screen, other browsers, the GoatCounter dashboard.
+- Committed on main per phase; not pushed, not released to prod.
+
+## 2027-01-01 — Snow and snowman changes (three phases, one commit each)
+- Phase 1: heavier snowfall, 120 flakes on desktop and 50 on mobile (was 80 and 35). Headless Chrome: 61 fps, no page errors.
+- Phase 2: the whole floor now rises evenly (`rise`, 20 px a minute) up to `pileCap` (40 px), so flakes no longer make bumps; wind drift of floor snow removed; new sessionStorage key so old bumpy floors are dropped. Headless: level at 11.9 px after 30 s, 40 px everywhere after about 2 minutes, grooves carved by the pointer filled back in.
+- Phase 3: the snowman's eyes and carrot nose now follow the pointer anywhere in the window and face front when it leaves (`lookSoft`, `lookRate`); fixed the nose swinging with the scarf tail. Headless screenshots: left, right, above, up-left, pointer gone, light theme. Not checked with a real mouse or touch.
+
 ## 2026-12-16 — JHU MSE Robotics CV and Sample of Work
 - Added `signature` and `paper` profile options to the CV generator (24 tests pass) and the profile `jhu-mse-robotics`; data and the work-sample page are in `showcase-private/cv/`.
 - Added the ROS 2 lab project to the CV data from `projects/ros-lab/`; treated as the owner's own work, not yet confirmed.

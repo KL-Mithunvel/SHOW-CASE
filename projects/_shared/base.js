@@ -7,14 +7,14 @@
      3. Builds the section list (rail on wide screens, drawer behind a "Sections" button on narrow ones) from the page's <h2>s.
      4. Opens any a.zoom link in one shared <dialog> lightbox.
      5. Builds the previous / next project links from PROJECTS below.
-   7. Loads the Christmas snow from assets/js/snow.js (a snow pile and snowman in the bottom-right corner). The clock mascot (mascot.js) is no longer loaded.
+   7. Loads assets/js/season.js: a scene for the visitor's season (snow, petals, sun, rain or leaves) with Tick at the bottom.
    6. Motion: marks the top bar once the page scrolls, draws the reading-progress line, and eases each section's content in as it
       scrolls into view (skipped entirely when the visitor prefers reduced motion; the CSS then shows everything at once).
    To add a project: add a line to PROJECTS (landing-page order) and nothing else. */
 (function () {
   "use strict";
   var KEY = "portfolio-ui";
-  var SELF = document.currentScript && document.currentScript.src;   // where this file was loaded from, to find ../../assets/js/snow.js
+  var SELF = document.currentScript && document.currentScript.src;   // where this file was loaded from, to find ../../assets/js/season.js
   var root = document.documentElement;
 
   var PROJECTS = [   // landing-page order; id matches <html data-project="...">, dir is the folder under projects/
@@ -83,10 +83,20 @@
     buildNext();
     buildNav();
     buildLightbox();
-    if (SELF) { var m = document.createElement("script"); m.src = new URL("../../assets/js/snow.js", SELF).href; m.onload = function () { if (window.initSnow) window.initSnow(); }; document.head.appendChild(m); }   // the Christmas snow (assets/js/snow.js)
+    if (SELF) { var m = document.createElement("script"); m.src = new URL("../../assets/js/season.js", SELF).href; m.onload = function () { if (window.Season) window.Season.start(window.Season.fromUrl()); }; document.head.appendChild(m); }   // the seasonal scene and Tick
+    try { buildCounter(); } catch (e) { /* visit counting is optional */ }
     try { buildNumbers(); } catch (e) { /* numbers are decoration */ }
     try { buildMotion(); } catch (e) { root.classList.remove("rv-ready"); }   // never leave content hidden
   });
+
+  /* ---------- visit counting (GoatCounter, no cookies) and the note saying so ---------- */
+  function buildCounter() {
+    var s = document.createElement("script");
+    s.async = true; s.src = "https://gc.zgo.at/count.js"; s.setAttribute("data-goatcounter", "https://mithunvelkl.goatcounter.com/count");
+    document.head.appendChild(s);
+    var foot = document.querySelector(".pfoot");
+    if (foot) foot.insertAdjacentHTML("beforeend", '<p style="font-size:.8rem;opacity:.7">Visits are counted with <a href="https://www.goatcounter.com/">GoatCounter</a>, without cookies.</p>');
+  }
 
   /* ---------- 5. previous / next project links ---------- */
   function buildNext() {
