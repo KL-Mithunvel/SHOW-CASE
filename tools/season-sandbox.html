@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Season sandbox</title>
+<style>
+  body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#14151a;color:#eee;display:flex;flex-direction:column;height:100vh}
+  form{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;padding:.7rem 1rem;border-bottom:1px solid #333;align-items:center}
+  label{display:inline-flex;gap:.35rem;align-items:center}
+  select,input,button{font:inherit;background:#22242c;color:#eee;border:1px solid #444;border-radius:6px;padding:.15rem .4rem}
+  #out{padding:.4rem 1rem;color:#7fe0d0}
+</style>
+</head>
+<body>
+<form id="f">
+  <label>Visitor is in <select name="tz">
+    <option value="Asia/Kolkata">India</option><option value="Europe/Berlin">Germany</option><option value="America/New_York">USA</option>
+    <option value="Asia/Tokyo">Japan</option><option value="Australia/Sydney">Australia</option><option value="America/Sao_Paulo">Brazil</option>
+  </select></label>
+  <label>Date <input type="date" name="date"></label>
+  <label>Time <input type="time" name="clock" value="12:00"></label>
+</form>
+<div id="out"></div>
+<script src="../assets/js/season.js"></script>
+<script>
+  var f = document.getElementById("f"), out = document.getElementById("out");
+  f.date.value = new Date().toISOString().slice(0, 10);
+  function chosen() {
+    var d = f.date.value.split("-"), t = f.clock.value.split(":");
+    return { tz: f.tz.value, date: new Date(+d[0], d[1] - 1, +d[2], +t[0] || 0, +t[1] || 0) };
+  }
+  function show() {
+    var p = Season.pick(chosen());
+    out.textContent = "This visitor gets: " + p.season + (p.night ? ", night" : ", day") + " (" + p.region + " calendar)";
+  }
+  f.addEventListener("input", show); show();
+</script>
+</body>
+</html>
