@@ -8,13 +8,14 @@
 
    What it does
      - Wind you can see and feel: the wind swells and dies away every half minute or so, and gusts arrive as fronts that
-       sweep across the screen. Flakes streak and fly sideways, faint wind lines drift through the air, snow on the
-       floor is picked up and blown along, thrown snowballs curve, and the snowman's scarf streams out and flutters.
+       sweep across the screen. Flakes streak and fly sideways, faint wind lines drift through the air, thrown
+       snowballs curve, and the snowman's scarf streams out and flutters.
      - Falling flakes: depth z (0 far .. 1 near) sets size, opacity and fall speed. Gusts and sway push them about.
        The pointer pushes flakes away and drags them along (mouse or touch).
-     - A snow pile (a heightfield, one column per CONFIG.col px) rests on the target's top edge. It starts empty and only
-       grows from the flakes that land on it (remembered across pages in sessionStorage). Steep places slump, the pointer
-       carves grooves through it and throws powder, a click makes a crater.
+     - A snow pile (a heightfield, one column per CONFIG.col px) rests on the target's top edge. It starts almost bare and
+       rises evenly, everywhere at the same rate, up to pileCap (remembered across pages in sessionStorage). Only the
+       visitor makes it uneven: the pointer carves grooves and throws powder, a click makes a crater, steep places
+       slump. The marks fill in as the floor reaches the cap.
      - Snowballs: press in the snow and drag along the floor to pick snow up and roll it into a ball that grows as it rolls.
        Lift it off the floor to carry it; let go while moving to throw it. Thrown balls bounce and roll, hard hits splat
        into powder, and a ball hitting the snowman knocks him over (he hops). Click a resting ball to pick it up again.
@@ -42,9 +43,6 @@
     gustPeriod: 0.17,          // rad/s, how fast the wind swells and dies away (calm to gusty about every 37 s)
     streaks: 10,               // faint wind lines drawn in the air (0 = none)
     streakAlpha: 0.2,          // their strongest opacity
-    drift: 1,                  // 1 = strong wind blows floor snow along the floor, 0 = off
-    driftThreshold: 38,        // px/s, wind speed above which floor snow starts to move
-    driftRate: 0.006,          // px of snow lifted per px/s of wind above the threshold, per pick
     scarf: 0.012,              // rad of scarf-tail swing per px/s of wind
     lean: 0.0006,              // rad of snowman lean per px/s of wind
     ballWind: 0.25,            // 1/s, how strongly wind pulls on a flying snowball
@@ -62,7 +60,8 @@
     flakeMaxSpeed: 230,        // px/s, cap so a flick cannot fire flakes off the screen
 
     col: 3,                    // px per heightfield column
-    startLayer: 1.5,           // px, the floor starts (almost) bare and fills up from the snowfall
+    startLayer: 1.5,           // px, the floor starts (almost) bare
+    rise: 20,                  // px a minute the whole floor gains while it snows, up to pileCap
     reducedLayer: 12,          // px, average depth of the static floor drawn for prefers-reduced-motion
     remember: true,            // keep the floor when moving between pages (sessionStorage)
     rollZone: 32,              // px above the floor in which a held ball still rolls (higher and it is carried)
@@ -71,8 +70,6 @@
     maxSlope: 3.2,             // px of height difference between neighbouring columns before snow slumps
     settlePasses: 3,           // slumping passes per frame
     settleRate: 0.4,           // share of the excess moved per pass (the total amount of snow is conserved)
-    hitArea: 36,               // px^2 of snow one landed flake adds: sets how fast the floor builds up (about 6 px a minute at 80 flakes)
-    hitHalf: 10,               // px, half-width of that bump
 
     carveHalf: 12,             // px, half-width of a groove (24 px wide)
     carveMinSpeed: 25,         // px/s, the pointer must move at least this fast to carve
@@ -225,10 +222,10 @@
     var COL = C.col, h = null, n = 0;
     var px0 = 0, px1 = 0, ttop = 0, pileOn = false, rectDirty = true, tw = -1;
     var useMem = !!shelf && C.remember;
-    function loadMem() { try { var o = JSON.parse(global.sessionStorage.getItem("snow-floor")); return o && o.h && o.h.length > 1 ? o.h : null; } catch (e) { return null; } }
+    function loadMem() { try { var o = JSON.parse(global.sessionStorage.getItem("snow-floor-even")); return o && o.h && o.h.length > 1 ? o.h : null; } catch (e) { return null; } }
     function saveMem() {
       if (!useMem || !h) return;
-      try { var a = new Array(n); for (var i = 0; i < n; i++) a[i] = Math.round(h[i] * 10) / 10; global.sessionStorage.setItem("snow-floor", JSON.stringify({ h: a })); } catch (e) { /* storage blocked */ }
+      try { var a = new Array(n); for (var i = 0; i < n; i++) a[i] = Math.round(h[i] * 10) / 10; global.sessionStorage.setItem("snow-floor-even", JSON.stringify({ h: a })); } catch (e) { /* storage blocked */ }
     }
     function initProfile(len) {   // empty floor (or the one saved by the last page); reduced motion gets a static drift
       var out = new Float32Array(len), i, u, saved = useMem && !reduce ? loadMem() : null, s0, i0, i1, f;
@@ -613,18 +610,9 @@
       }
       ctx.globalAlpha = 1;
     }
-    function updateDrift() {   // strong wind lifts snow off the floor and sets it down further downwind
-      if (!C.drift || !pileOn) return;
-      var j, c, x, w, aw, amt;
-      for (j = 0; j < 4; j++) {
-        if (Math.random() < 0.5) continue;
-        c = (Math.random() * n) | 0; if (h[c] < 2.5) continue;
-        x = px0 + c * COL; w = windAt(x); aw = w < 0 ? -w : w;
-        if (aw < C.driftThreshold) continue;
-        amt = Math.min(h[c] * 0.3, (aw - C.driftThreshold) * C.driftRate);
-        h[c] -= amt;
-        powder(x, ttop - h[c] - 1, w * rnd(0.7, 1.1), -rnd(20, 70), amt * COL);
-      }
+    function raisePile(dt) {   // every column gains the same, so untouched snow stays level
+      var i, add = C.rise / 60 * dt;
+      for (i = 0; i < n; i++) if (h[i] < C.pileCap) h[i] = Math.min(C.pileCap, h[i] + add);
     }
 
     /* ---------- loop ---------- */
@@ -652,7 +640,7 @@
         frot[i] += frv[i] * dt;
         if (pileOn && x >= px0 && x <= px1 && y > ttop - C.pileCap - 4) {   // landed on the pile?
           c = colAt(x);
-          if (y >= ttop - h[c]) { deposit(x, C.hitArea, C.hitHalf); fvx[i] = wind; fvy[i] = ffall[i]; fx[i] = rnd(-20, W + 20); fy[i] = rnd(-60, -6); continue; }
+          if (y >= ttop - h[c]) { fvx[i] = wind; fvy[i] = ffall[i]; fx[i] = rnd(-20, W + 20); fy[i] = rnd(-60, -6); continue; }
         }
         if (y > H + 10) { x = rnd(-20, W + 20); y = rnd(-60, -6); vx = wind; vy = ffall[i]; }
         fx[i] = x; fy[i] = y; fvx[i] = vx; fvy[i] = vy;
@@ -735,8 +723,8 @@
       if (rectDirty) measure();
       updatePointer(dt);
       updateFlakes(dt);
-      updateWind(); updateStreaks(dt); updateDrift();
-      if (pileOn) settle();
+      updateWind(); updateStreaks(dt);
+      if (pileOn) { raisePile(dt); settle(); }
       updatePowder(dt);
       updateSnowman(dt);
       updateBalls(dt);
