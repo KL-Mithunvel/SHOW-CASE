@@ -32,6 +32,7 @@
 </script>
 <script src="../assets/js/season.js"></script>
 <script>
+  window.addEventListener("message", function (e) { if (e.data && e.data.act) Season.act(e.data.act); });   // sandbox buttons
   Season.start({
     tz: q.get("tz") || undefined, date: q.get("date") ? new Date(q.get("date")) : undefined,
     season: q.get("season") || undefined, time: q.get("time") || undefined, weather: q.get("weather") || undefined,

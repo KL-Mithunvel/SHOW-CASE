@@ -61,6 +61,9 @@
       global.initSnow.CONFIG.rise = 20 * ctx.speed;
       return global.initSnow();
     }));
+    list.push(load("tick-art.js").then(function () { return load("tick.js"); }).then(function () {
+      return global.Tick.start({ season: ctx.season, weather: ctx.weather, design: ctx.options.design, car: ctx.options.car });
+    }));
     return list;
   }
 
@@ -116,7 +119,9 @@
     options = null;
   }
 
-  var Season = { SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
+  function act(name) { if (running) running.items.forEach(function (item) { if (item.act) item.act(name); }); }
+
+  var Season = { act: act, SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
   if (typeof module === "object" && module.exports) module.exports = Season;
   else global.Season = Season;
 })(typeof window === "object" ? window : this);

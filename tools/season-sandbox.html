@@ -26,10 +26,12 @@
   <label>Tick <select name="design"><option value="bell">A: twin bell</option><option value="classic">B: classic</option><option value="pocket">C: pocket watch</option></select></label>
   <label>Speed <select name="speed"><option value="1">normal</option><option value="8">8x</option><option value="30">30x</option></select></label>
   <label><input type="checkbox" name="reduce"> reduced motion</label>
+  <label><input type="checkbox" name="car"> drive in by car</label>
   <button type="button" id="replay">Replay</button>
   <button type="button" id="forget">Forget off switch and floor</button>
 </form>
 <div id="out"></div>
+<div id="acts" style="padding:0 1rem .4rem">Make Tick: </div>
 <div style="padding:0 1rem .4rem"><a href="tick-designs.html" style="color:#7fe0d0">Tick designs, faces and costumes</a></div>
 <iframe id="stage" title="Preview" style="flex:1;border:0;align-self:center;width:100%"></iframe>
 <script src="../assets/js/season.js"></script>
@@ -44,6 +46,7 @@
     var p = Season.pick(chosen());
     out.textContent = "This visitor gets: " + p.season + (p.night ? ", night" : ", day") + " (" + p.region + " calendar)";
     var q = new URLSearchParams({ tz: f.tz.value, date: f.date.value + "T" + (f.clock.value || "12:00"), theme: f.theme.value, speed: f.speed.value, design: f.design.value });
+    if (f.car.checked) q.set("car", "1"); else q.set("car", "0");
     if (f.weather.value) q.set("weather", f.weather.value);
     if (f.reduce.checked) q.set("reduce", "1");
     var stage = document.getElementById("stage");
@@ -51,6 +54,11 @@
     stage.src = "season-stage.html?" + q;
   }
   f.addEventListener("change", show); show();
+  ["talk", "blink", "phone", "yawn", "wink", "curious", "think", "joy", "sly", "love", "wave", "tap", "walk"].forEach(function (name) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = name; b.style.marginRight = ".25rem";
+    b.onclick = function () { document.getElementById("stage").contentWindow.postMessage({ act: name }, "*"); };
+    document.getElementById("acts").appendChild(b);
+  });
   document.getElementById("replay").onclick = show;
   document.getElementById("forget").onclick = function () { localStorage.removeItem("season-off"); sessionStorage.clear(); show(); };
 </script>
