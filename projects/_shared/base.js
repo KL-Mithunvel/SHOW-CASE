@@ -84,9 +84,19 @@
     buildNav();
     buildLightbox();
     if (SELF) { var m = document.createElement("script"); m.src = new URL("../../assets/js/season.js", SELF).href; m.onload = function () { if (window.Season) window.Season.start(window.Season.fromUrl()); }; document.head.appendChild(m); }   // the seasonal scene and Tick
+    try { buildCounter(); } catch (e) { /* visit counting is optional */ }
     try { buildNumbers(); } catch (e) { /* numbers are decoration */ }
     try { buildMotion(); } catch (e) { root.classList.remove("rv-ready"); }   // never leave content hidden
   });
+
+  /* ---------- visit counting (GoatCounter, no cookies) and the note saying so ---------- */
+  function buildCounter() {
+    var s = document.createElement("script");
+    s.async = true; s.src = "https://gc.zgo.at/count.js"; s.setAttribute("data-goatcounter", "https://mithunvelkl.goatcounter.com/count");
+    document.head.appendChild(s);
+    var foot = document.querySelector(".pfoot");
+    if (foot) foot.insertAdjacentHTML("beforeend", '<p style="font-size:.8rem;opacity:.7">Visits are counted with <a href="https://www.goatcounter.com/">GoatCounter</a>, without cookies.</p>');
+  }
 
   /* ---------- 5. previous / next project links ---------- */
   function buildNext() {

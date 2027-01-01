@@ -1,5 +1,13 @@
 # Claude Log
 
+## 2027-01-02 — Seasonal scenes, grounded Tick, arcade game, visit counting
+- `assets/js/season.js` picks the scene from the browser time zone and date (India, northern, southern calendars) and night mode (22:00 to 06:00). Previews: `?season=`, `?region=`, `?time=night`.
+- Winter is `snow.js`; spring, summer, monsoon and autumn are `assets/js/seasons/*.js` on `scene.js`. Tick (`tick.js`, art in `tick-art.js`, twin-bell design chosen by Claude, owner may switch) stays at the bottom. `arcade.js` is the cabinet and Tile Sorter. `mascot.js` is kept, not loaded.
+- GoatCounter (account `mithunvelkl`) added to the landing and project pages.
+- Sandbox: `tools/season-sandbox.html`. Tests: `node tools/test_season.js`, `node tools/test_arcade.js`.
+- Checked headless (Chrome): all 9 pages load with no errors at 61 fps. Not checked: a real mouse or touch screen, other browsers, the GoatCounter dashboard.
+- Committed on main per phase; not pushed, not released to prod.
+
 ## 2027-01-01 — Snow and snowman changes (three phases, one commit each)
 - Phase 1: heavier snowfall, 120 flakes on desktop and 50 on mobile (was 80 and 35). Headless Chrome: 61 fps, no page errors.
 - Phase 2: the whole floor now rises evenly (`rise`, 20 px a minute) up to `pileCap` (40 px), so flakes no longer make bumps; wind drift of floor snow removed; new sessionStorage key so old bumpy floors are dropped. Headless: level at 11.9 px after 30 s, 40 px everywhere after about 2 minutes, grooves carved by the pointer filled back in.
