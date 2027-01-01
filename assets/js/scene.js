@@ -1,6 +1,6 @@
 /* scene.js: the shared canvas behind the spring, summer, monsoon and autumn scenes (winter is snow.js).
    Scenes.register(name, factory); Scenes.start(name, { speed }) -> { destroy() }
-   factory(env) returns { resize(), update(dt), draw(ctx), click(x, y), still() }; only draw is required.
+   factory(env) returns { resize(), update(dt), draw(ctx), click(x, y), release(), grabs(x, y), still() }; only draw is required.
    The canvas never takes pointer events, so the page stays clickable. */
 (function (global) {
   "use strict";
@@ -56,7 +56,10 @@
       p.x = e.clientX; p.y = e.clientY; p.on = true;
     }
     function leave() { env.pointer.on = false; env.pointer.x = env.pointer.y = -999; }
-    function down(e) { move(e); if (scene.click) scene.click(e.clientX, e.clientY); }
+    function busy(e) { return !!(e.target.closest && e.target.closest("a,button,input,select,summary,dialog,.tick-root")); }   // not ours
+    function down(e) { move(e); if (scene.click && !busy(e) && !e.button) scene.click(e.clientX, e.clientY); }
+    function up() { if (scene.release) scene.release(); }
+    function press(e) { if (scene.grabs && !busy(e) && !e.button && scene.grabs(e.clientX, e.clientY)) e.preventDefault(); }
 
     global.addEventListener("resize", resize);
     theme(); resize();
@@ -65,6 +68,7 @@
       global.addEventListener("pointermove", move, { passive: true });
       global.addEventListener("pointerdown", down, { passive: true });
       root.addEventListener("pointerleave", leave);
+      global.addEventListener("pointerup", up); global.addEventListener("pointercancel", up); global.addEventListener("mousedown", press);
       raf = requestAnimationFrame(frame);
     }
 
@@ -73,6 +77,7 @@
         cancelAnimationFrame(raf);
         global.removeEventListener("resize", resize); global.removeEventListener("pointermove", move);
         global.removeEventListener("pointerdown", down); root.removeEventListener("pointerleave", leave);
+        global.removeEventListener("pointerup", up); global.removeEventListener("pointercancel", up); global.removeEventListener("mousedown", press);
         canvas.remove(); style.remove(); root.classList.remove("scene-on");
       }
     };
