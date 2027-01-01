@@ -61,6 +61,9 @@
       global.initSnow.CONFIG.rise = 20 * ctx.speed;
       return global.initSnow();
     }));
+    else if (ctx.weather !== "clear") list.push(load("scene.js").then(function () { return load("seasons/" + ctx.weather + ".js"); }).then(function () {
+      return global.Scenes.start(ctx.weather, { speed: ctx.speed });
+    }));
     list.push(load("tick-art.js").then(function () { return load("tick.js"); }).then(function () {
       return global.Tick.start({ season: ctx.season, night: ctx.night, weather: ctx.weather, design: ctx.options.design, car: ctx.options.car });
     }));
