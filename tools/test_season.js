@@ -22,4 +22,7 @@ for (const [md, ev] of [["12-30", null], ["12-31", "newyear"], ["01-02", "newyea
   ["10-27", null], ["10-28", "diwali"], ["10-30", "diwali"], ["10-31", "halloween"], ["12-23", null], ["12-24", "christmas"], ["12-26", "christmas"], ["12-27", null],
   ["03-14", "piday"], ["03-15", null], ["06-05", "environment"], ["06-06", null], ["10-03", null], ["10-04", "spaceweek"], ["10-10", "spaceweek"], ["10-11", null]]) { assert.strictEqual(S.eventOf(at(md)), ev, md); n++; }
 assert.strictEqual(S.pick({ date: at("01-27"), event: "none" }).event, null); n++;
+assert.strictEqual(S.weatherFor("winter", null), "snow"); assert.strictEqual(S.weatherFor("monsoon", null), "rain"); n += 2;
+for (const ev of ["newyear", "birthday", "pongal", "diwali", "engineers", "halloween", "piday", "environment", "spaceweek"]) { assert.strictEqual(S.weatherFor("winter", ev), "clear", ev); n++; }
+assert.strictEqual(S.weatherFor("summer", "christmas"), "snow"); n++;
 console.log(`all ${n} season checks passed`);

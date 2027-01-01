@@ -41,6 +41,12 @@
     if (m === 12 && d >= 24 && d <= 26) return "christmas";
     return null;
   }
+  /* The weather to show. Special days stand on a clear page, so their own decorations are what you see;
+     Christmas is the exception and keeps the snow, wherever the visitor is. */
+  function weatherFor(season, event) {
+    if (event) return event === "christmas" ? "snow" : "clear";
+    return WEATHER[season];
+  }
   function zone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
 
   function pick(o) {
@@ -90,14 +96,14 @@
     var parked, whenParked = new Promise(function (ok) { parked = ok; });
     list.push(whenParked.then(function () { return load("arcade.js"); }).then(function () { return global.Arcade.start({ weather: ctx.weather }); }));
     list.push(load("tick-art.js").then(function () { return load("tick.js"); }).then(function () {
-      return global.Tick.start({ season: ctx.season, night: ctx.night, event: ctx.event, weather: ctx.weather, design: ctx.options.design || DESIGN[ctx.weather] || "bell", car: ctx.options.car, onParked: parked });
+      return global.Tick.start({ season: ctx.season, night: ctx.night, event: ctx.event, weather: ctx.weather, design: ctx.options.design || DESIGN[WEATHER[ctx.season]] || "bell", car: ctx.options.car, onParked: parked });
     }));
     return list;
   }
 
   function run() {
     var p = pick(options), run_ = { items: [], dead: false };
-    var ctx = { event: p.event, season: p.season, night: p.night, region: p.region, weather: options.weather || WEATHER[p.season], speed: options.speed || 1, options: options };
+    var ctx = { event: p.event, season: p.season, night: p.night, region: p.region, weather: options.weather || weatherFor(p.season, p.event), speed: options.speed || 1, options: options };
     running = run_;
     parts(ctx).forEach(function (job) {
       job.then(function (item) {
@@ -155,7 +161,7 @@
 
   function act(name) { if (running) running.items.forEach(function (item) { if (item.act) item.act(name); }); }
 
-  var Season = { act: act, eventOf: eventOf, fromUrl: fromUrl, SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
+  var Season = { act: act, weatherFor: weatherFor, eventOf: eventOf, fromUrl: fromUrl, SEASONS: SEASONS, WEATHER: WEATHER, regionOf: regionOf, seasonOf: seasonOf, isNight: isNight, zone: zone, pick: pick, start: start, stop: stop };
   if (typeof module === "object" && module.exports) module.exports = Season;
   else global.Season = Season;
 })(typeof window === "object" ? window : this);
