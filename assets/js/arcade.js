@@ -54,20 +54,29 @@
     ".arc-bar{display:flex;justify-content:space-between;gap:.5rem;align-items:center;margin-bottom:8px}.arc-bar strong{margin-right:auto}",
     ".arc-dlg button{font:inherit;color:inherit;background:none;border:1px solid var(--border,#888);border-radius:8px;padding:.3rem .8rem;cursor:pointer}",
     ".arc-dlg .arc-push{display:block;width:100%;margin-top:8px;padding:.7rem;font-weight:700}",
+    /* the cabinet joins the weather: on a raft in the monsoon, on a sled under a cap of snow in winter */
+    ".arc-cab .arc-raft,.arc-cab .arc-sled{display:none}.arc-cab.in-rain .arc-raft,.arc-cab.in-snow .arc-sled{display:inline}",
+    "@media(prefers-reduced-motion:no-preference){.arc-cab.in-rain svg{animation:arc-bob 2.4s ease-in-out -1.1s infinite;transform-origin:50% 90%}}",
+    "@keyframes arc-bob{0%,100%{transform:translateY(1px) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}",
     "@media print{.arc-cab{display:none}}"
   ].join("\n");
 
   var CAB = '<svg viewBox="0 0 60 100" aria-hidden="true"><path d="M8 98 V20 L12 4 H48 L52 20 V44 L58 54 V62 H52 V98 Z" fill="#4b3fa8" stroke="#1a1438" stroke-width="2.4" stroke-linejoin="round"/>' +
     '<rect x="13" y="7" width="34" height="11" rx="2" fill="#ffd23f"/><text x="30" y="15.5" font-size="8" font-weight="800" text-anchor="middle" font-family="system-ui,sans-serif" fill="#2a1a10">PLAY</text>' +
     '<rect x="13" y="23" width="34" height="27" rx="3" fill="#0f1420" stroke="#1a1438" stroke-width="2"/><path d="M16 44 H44" stroke="#8b93a5" stroke-width="3"/><rect x="19" y="35" width="8" height="7" fill="#d9744a"/><rect x="33" y="35" width="8" height="7" fill="#d9744a"/><path d="M35 35 l3 3 -2 4" stroke="#0f1420" stroke-width="1.2" fill="none"/>' +
-    '<path d="M8 54 H58" stroke="#1a1438" stroke-width="2.4"/><circle cx="20" cy="58" r="3.4" fill="#ff5a5f"/><circle cx="36" cy="58" r="2.6" fill="#43e0c8"/><circle cx="45" cy="58" r="2.6" fill="#ffd23f"/><rect x="22" y="72" width="16" height="14" rx="2" fill="#1a1438"/></svg>';
+    '<path d="M8 54 H58" stroke="#1a1438" stroke-width="2.4"/><circle cx="20" cy="58" r="3.4" fill="#ff5a5f"/><circle cx="36" cy="58" r="2.6" fill="#43e0c8"/><circle cx="45" cy="58" r="2.6" fill="#ffd23f"/><rect x="22" y="72" width="16" height="14" rx="2" fill="#1a1438"/>' +
+    '<g class="arc-raft"><g fill="#a8672f" stroke="#2a1a10" stroke-width="1.8"><rect x="-6" y="88" width="72" height="9" rx="4.5"/><rect x="-2" y="95" width="64" height="8" rx="4"/></g><path d="M6 88 v15 M54 88 v15" stroke="#e8d5a8" stroke-width="2.4"/>' +
+      '<path d="M-12 100 q7 -5 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 V108 H-12 Z" fill="#3f8fd8" opacity=".75"/></g>' +
+    '<g class="arc-sled"><path d="M10 8 Q13 -3 24 1 Q32 -5 42 0 Q52 -2 51 12 Q46 7 42 11 Q37 5 31 9 Q24 5 19 11 Q15 6 10 12 Z" fill="#fff" stroke="#a9b8cc" stroke-width="1.2"/>' +
+      '<path d="M50 47 Q56 44 59 53 L50 53 Z" fill="#fff"/><path d="M-4 96 H62" stroke="#c8452f" stroke-width="5" stroke-linecap="round"/><path d="M8 96 V103 M50 96 V103" stroke="#6b3a22" stroke-width="3"/>' +
+      '<path d="M-8 103 H58 Q70 103 68 92" fill="none" stroke="#6b3a22" stroke-width="3.4" stroke-linecap="round"/></g></svg>';
 
   function start(opts) {
     opts = opts || {};
     var reduce = !!(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var style = doc.createElement("style"); style.textContent = css; doc.head.appendChild(style);
     var cab = doc.createElement("button");
-    cab.type = "button"; cab.className = "arc-cab"; cab.title = "Play Tile Sorter"; cab.setAttribute("aria-label", "Play Tile Sorter"); cab.innerHTML = CAB;
+    cab.type = "button"; cab.className = "arc-cab" + (opts.weather === "rain" || opts.weather === "snow" ? " in-" + opts.weather : ""); cab.title = "Play Tile Sorter"; cab.setAttribute("aria-label", "Play Tile Sorter"); cab.innerHTML = CAB;
     doc.body.appendChild(cab);
     function place() { var narrow = global.innerWidth <= 700; cab.style.left = (narrow ? 106 : 150) + "px"; }   // beside Tick on the left, clear of the spot he walks to
     function fit() {   // phones have no empty margin: the cabinet shows only at the end of the page, so it never sits on text

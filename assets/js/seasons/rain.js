@@ -2,7 +2,7 @@
    Tick rows his boat in place (the boat is part of his costume, see tick-art.js). */
 Scenes.register("rain", function (env) {
   "use strict";
-  var COL = 8, MAX = 26, h = [], v = [], drops = [], splash = [], level = 5;
+  var COL = 8, MAX = 18, h = [], v = [], drops = [], splash = [], level = 5;
 
   function drop(anywhere) { return { x: env.rnd(-80, env.W), y: anywhere ? env.rnd(-20, env.H) : env.rnd(-140, -10), len: env.rnd(9, 18), s: env.rnd(520, 760) }; }
   function surface(x) {
@@ -23,7 +23,7 @@ Scenes.register("rain", function (env) {
       while (drops.length < count) drops.push(drop(true));
       drops.length = count;
     },
-    still: function () { level = 16; },
+    still: function () { level = 12; },
     click: function (x, y) { if (y > env.H - 70) { push(x, 120); spray(x, surface(x), 18, 2); } },
     update: function (dt) {
       var p = env.pointer, i, wind = 90 + 50 * Math.sin(env.time * 0.3);
