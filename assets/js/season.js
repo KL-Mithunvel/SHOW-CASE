@@ -23,10 +23,19 @@
     return NORTHERN[region === "south" ? (m + 6) % 12 : m];
   }
   function isNight(date) { var h = date.getHours(); return h >= 22 || h < 6; }
+  var EVENTS = ["newyear", "birthday", "pongal", "diwali", "engineers", "halloween", "christmas"];
+  // Diwali follows the Hindu lunar calendar: month and day of Lakshmi Puja in India. Add a line for each later year.
+  var DIWALI = { 2026: [11, 8], 2027: [10, 29], 2028: [10, 17], 2029: [11, 5], 2030: [10, 26], 2031: [11, 14], 2032: [11, 2] };
+
   function eventOf(date) {   // special days, on the visitor's own calendar; they are drawn on top of the season
-    var m = date.getMonth(), d = date.getDate();
-    if ((m === 11 && d === 31) || (m === 0 && d <= 2)) return "newyear";
-    if (m === 0 && d === 27) return "birthday";
+    var m = date.getMonth() + 1, d = date.getDate(), dw = DIWALI[date.getFullYear()];
+    if ((m === 12 && d === 31) || (m === 1 && d <= 2)) return "newyear";
+    if (m === 1 && d === 27) return "birthday";
+    if (m === 1 && d >= 14 && d <= 17) return "pongal";
+    if (dw && Math.abs(new Date(date.getFullYear(), m - 1, d) - new Date(date.getFullYear(), dw[0] - 1, dw[1])) <= 90000000) return "diwali";   // a day either side
+    if (m === 9 && d === 15) return "engineers";
+    if (m === 10 && d >= 29) return "halloween";
+    if (m === 12 && d >= 24 && d <= 26) return "christmas";
     return null;
   }
   function zone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
@@ -37,7 +46,7 @@
     var region = o.region || regionOf(o.tz !== undefined ? o.tz : zone());
     var season = SEASONS.indexOf(o.season) >= 0 ? o.season : seasonOf(region, date);
     var night = o.time === "night" ? true : o.time === "day" ? false : isNight(date);
-    var event = o.event === "none" ? null : o.event === "newyear" || o.event === "birthday" ? o.event : eventOf(date);
+    var event = o.event === "none" ? null : EVENTS.indexOf(o.event) >= 0 ? o.event : eventOf(date);
     return { region: region, season: season, night: night, event: event };
   }
 

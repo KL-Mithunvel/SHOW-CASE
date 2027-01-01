@@ -89,6 +89,12 @@
       '<g class="c-cap"><path d="M38 47 Q46 24 72 26 Q100 28 102 47 Q70 38 38 47 Z" fill="#a4552a" stroke="' + INK + '" stroke-width="2.4"/><path d="M96 45 Q116 42 122 51 Q108 52 96 50 Z" fill="#8a431e" stroke="' + INK + '" stroke-width="2"/></g>' +
       '<g class="c-party"><path d="M48 42 L72 -2 L92 42 Q70 32 48 42 Z" fill="#b07cff" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M57 27 L84 24 M52 36 L89 35" stroke="#ffd23f" stroke-width="4"/><circle cx="72" cy="-3" r="6" fill="#ffd23f" stroke="' + INK + '" stroke-width="1.8"/></g>' +
       '<g class="c-cake">' + limb("M28 92 C16 104 22 118 36 118") + '<rect x="22" y="108" width="34" height="18" rx="3" fill="#f6c28b" stroke="' + INK + '" stroke-width="2"/><path d="M22 112 q4 7 8 0 t9 0 t9 0 t8 0 V108 H22 Z" fill="#ff8fb8" stroke="' + INK + '" stroke-width="1.4"/><path d="M39 108 V98" stroke="#5b8cff" stroke-width="3"/><path d="M39 89 q5 6 0 9 q-5 -3 0 -9" fill="#ffb02e"/>' + glove(34, 129) + '</g>' +
+      '<g class="c-cane">' + limb("M28 92 C16 100 14 108 22 112") + '<path d="M26 150 L14 46" stroke="#7a9a3a" stroke-width="7" stroke-linecap="round"/><path d="M23 128 l-8 1 M20 104 l-8 1 M17 78 l-8 1" stroke="#54701f" stroke-width="2.4"/><path d="M14 46 q-14 -10 -16 4 M14 46 q0 -20 14 -18 M14 46 q-6 -20 -16 -14" stroke="#5f9c3f" stroke-width="3" fill="none" stroke-linecap="round"/>' + glove(21, 112) + '</g>' +
+      '<g class="c-sparkler">' + limb("M28 90 C14 88 8 80 10 72") + '<path d="M10 70 L4 40" stroke="#888" stroke-width="2.4" stroke-linecap="round"/><g class="t-fizz" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round"><path d="M4 30 v-11 M4 48 v9 M-6 40 h-11 M14 40 h10 M-3 33 l-8 -8 M11 33 l8 -8 M-3 47 l-7 7 M11 47 l7 7"/></g><circle cx="4" cy="40" r="4" fill="#fff2c4"/>' + glove(10, 72) + '</g>' +
+      '<g class="c-hardhat"><path d="M34 48 Q36 16 70 16 Q104 16 106 48 Z" fill="#ffc21f" stroke="' + INK + '" stroke-width="2.4"/><path d="M62 18 h16 V46 H62 Z" fill="#ffd65c" stroke="' + INK + '" stroke-width="1.6"/><path d="M27 49 H113" stroke="' + INK + '" stroke-width="8" stroke-linecap="round"/><path d="M28 49 H112" stroke="#f0ad00" stroke-width="4" stroke-linecap="round"/></g>' +
+      '<g class="c-wrench">' + limb("M28 90 C14 92 11 104 16 112") + '<path d="M16 118 L6 84" stroke="#9aa3ad" stroke-width="7" stroke-linecap="round"/><path d="M12 82 a10 10 0 1 1 -8 -16 l1 9 7 -1 z" fill="#9aa3ad" stroke="' + INK + '" stroke-width="1.6"/>' + glove(15, 112) + '</g>' +
+      '<g class="c-witch"><path d="M44 42 Q62 24 60 -4 Q78 6 84 2 Q82 22 96 42 Z" fill="#3a2f55" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M47 37 Q70 30 93 37" stroke="#e8731a" stroke-width="6" fill="none"/><path d="M26 46 Q70 30 114 46 Q70 38 26 46 Z" fill="#3a2f55" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/></g>' +
+      '<g class="c-santa"><path d="M38 44 Q52 6 88 14 Q114 22 118 54 Q104 34 96 42 Z" fill="#d7332f" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 47 Q70 28 104 45" stroke="' + INK + '" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M34 47 Q70 28 104 45" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="118" cy="57" r="7.5" class="t-white"/></g>' +
       '<g class="c-night"><path d="M36 50 Q50 14 84 22 Q112 30 120 62 Q108 46 100 47 Q70 34 36 50 Z" fill="#5b6ee1" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
         '<path d="M34 52 Q68 34 102 48" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="120" cy="66" r="7" class="t-white"/></g>' +
       '<g class="c-zzz" fill="#8fa2ff" font-family="system-ui,sans-serif" font-weight="800"><text x="112" y="34" font-size="13">z</text><text x="122" y="22" font-size="17">z</text></g>' +
@@ -97,7 +103,7 @@
         '<path d="M0 158 q9 -6 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t14 0 V170 H0 Z" fill="#3f8fd8" opacity=".75"/></g>';
   }
 
-  var COSTUMES = ["scarf", "flower", "shades", "coconut", "hat", "cap", "night", "zzz", "boat", "party", "cake"];
+  var COSTUMES = ["scarf", "flower", "shades", "coconut", "hat", "cap", "night", "zzz", "boat", "party", "cake", "cane", "sparkler", "hardhat", "wrench", "witch", "santa"];
   var FACES = ["joy", "sly", "surprised", "curious", "sleepy", "yawn", "love", "wink", "sad", "think", "phone"];
 
   var css = [
@@ -108,7 +114,7 @@
     ".tk .t-lids,.tk .t-happyeyes,.tk .t-hearts,.tk .t-winkeye,.tk .t-grin,.tk .t-smirk,.tk .t-o,.tk .t-yawnm,.tk .t-flat,.tk .t-frown,.tk .t-phone{display:none}",
     COSTUMES.map(function (c) { return ".tk .c-" + c; }).join(",") + "{display:none}",
     COSTUMES.map(function (c) { return ".tk.w-" + c + " .c-" + c; }).join(",") + "{display:inline}",
-    ".tk.w-coconut .t-arm-l,.tk.w-cake .t-arm-l,.tk.w-boat .t-legs,.tk.w-boat .t-shadow{display:none}",
+    ".tk.w-coconut .t-arm-l,.tk.w-cake .t-arm-l,.tk.w-cane .t-arm-l,.tk.w-sparkler .t-arm-l,.tk.w-wrench .t-arm-l,.tk.w-boat .t-legs,.tk.w-boat .t-shadow{display:none}",
     ".tk.joy .t-eyes,.tk.joy .t-smile{display:none}.tk.joy .t-happyeyes,.tk.joy .t-grin{display:inline}",
     ".tk.love .t-eyes,.tk.love .t-smile{display:none}.tk.love .t-hearts,.tk.love .t-grin{display:inline}",
     ".tk.sly .t-smile{display:none}.tk.sly .t-smirk{display:inline}",
@@ -127,6 +133,7 @@
     ".tk .t-hm{animation:tk-spin 60s steps(60) infinite}.tk .t-hh{animation:tk-spin 720s steps(60) infinite}",
     ".tk .t-oar{animation:tk-row 2.4s ease-in-out infinite}.tk .c-coconut .t-sip{animation:tk-sip 7s ease-in-out infinite;transform-origin:44px 119px}",
     ".tk .c-zzz{animation:tk-z 2.8s ease-in-out infinite}",
+    ".tk .t-fizz{animation:tk-spin 1.1s linear infinite;transform-origin:4px 40px}",
     ".tk.waving .t-arm-r{animation:tk-wave 1.6s ease-in-out}.tk.tapping .t-leg-r{animation:tk-tap .4s ease-in-out 4}",
     "}",
     "@keyframes tk-spin{to{transform:rotate(360deg)}}",

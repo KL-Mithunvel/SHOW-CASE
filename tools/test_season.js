@@ -17,6 +17,8 @@ for (const [tz, r] of [["Asia/Kolkata", "india"], ["Asia/Calcutta", "india"], ["
 for (const [h, night] of [[21, false], [22, true], [0, true], [5, true], [6, false]]) { assert.strictEqual(S.isNight(at("01-02", h)), night, `hour ${h}`); n++; }
 assert.deepStrictEqual(S.pick({ tz: "Asia/Kolkata", date: at("01-02", 23) }), { region: "india", season: "winter", night: true, event: "newyear" }); n++;
 assert.deepStrictEqual(S.pick({ region: "south", season: "monsoon", time: "day", date: at("01-02", 23) }), { region: "south", season: "monsoon", night: false, event: "newyear" }); n++;
-for (const [md, ev] of [["12-30", null], ["12-31", "newyear"], ["01-02", "newyear"], ["01-03", null], ["01-27", "birthday"], ["01-28", null]]) { assert.strictEqual(S.eventOf(at(md)), ev, md); n++; }
+for (const [md, ev] of [["12-30", null], ["12-31", "newyear"], ["01-02", "newyear"], ["01-03", null], ["01-27", "birthday"], ["01-28", null],
+  ["01-13", null], ["01-14", "pongal"], ["01-17", "pongal"], ["01-18", null], ["09-15", "engineers"], ["09-16", null],
+  ["10-27", null], ["10-28", "diwali"], ["10-30", "diwali"], ["10-31", "halloween"], ["12-23", null], ["12-24", "christmas"], ["12-26", "christmas"], ["12-27", null]]) { assert.strictEqual(S.eventOf(at(md)), ev, md); n++; }
 assert.strictEqual(S.pick({ date: at("01-27"), event: "none" }).event, null); n++;
 console.log(`all ${n} season checks passed`);
