@@ -97,6 +97,8 @@
       '<g class="c-santa"><path d="M38 44 Q52 6 88 14 Q114 22 118 54 Q104 34 96 42 Z" fill="#d7332f" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 47 Q70 28 104 45" stroke="' + INK + '" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M34 47 Q70 28 104 45" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="118" cy="57" r="7.5" class="t-white"/></g>' +
       '<g class="c-pie">' + limb("M28 92 C16 104 22 118 36 118") + '<path d="M18 112 H60 L53 126 H25 Z" fill="#c9cdd6" stroke="' + INK + '" stroke-width="2"/><path d="M19 112 Q39 88 59 112 Z" fill="#e0a552" stroke="' + INK + '" stroke-width="2"/><text x="39" y="109" font-size="14" font-weight="800" text-anchor="middle" font-family="Georgia,serif" fill="' + INK + '">\u03c0</text>' + glove(34, 129) + '</g>' +
       '<g class="c-can">' + limb("M28 92 C16 100 14 110 20 116") + '<path d="M12 112 H38 L35 136 H15 Z" fill="#43b581" stroke="' + INK + '" stroke-width="2.2"/><path d="M13 118 L-6 104" stroke="#43b581" stroke-width="5" stroke-linecap="round"/><path d="M-10 99 L-2 109" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M18 112 q7 -14 14 0" fill="none" stroke="' + INK + '" stroke-width="2.4"/>' + glove(24, 112) + '</g>' +
+      '<g class="c-rose">' + limb("M28 92 C16 100 14 110 20 116") + '<path d="M24 120 L14 80" stroke="#3f8f4a" stroke-width="3.4" stroke-linecap="round"/><path d="M19 100 q-14 -2 -16 -12 q14 -1 16 12" fill="#4cb36b" stroke="' + INK + '" stroke-width="1.4"/>' +
+        '<circle cx="12" cy="73" r="11" fill="#e0355a" stroke="' + INK + '" stroke-width="2"/><path d="M6 73 q6 -8 12 0 q-6 6 -9 1 q3 -4 6 -1" fill="none" stroke="' + INK + '" stroke-width="1.4"/>' + glove(23, 112) + '</g>' +
       '<g class="c-helmet"><circle cx="70" cy="78" r="66" fill="#9fd8ff" opacity=".14"/><circle cx="70" cy="78" r="66" fill="none" stroke="#dfe7f2" stroke-width="4"/><path d="M22 58 Q34 26 68 17" stroke="#fff" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/><path d="M26 124 Q70 146 114 124" stroke="#c9cdd6" stroke-width="10" fill="none" stroke-linecap="round"/></g>' +
       '<g class="c-night"><path d="M36 50 Q50 14 84 22 Q112 30 120 62 Q108 46 100 47 Q70 34 36 50 Z" fill="#5b6ee1" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
         '<path d="M34 52 Q68 34 102 48" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="120" cy="66" r="7" class="t-white"/></g>' +
@@ -106,7 +108,7 @@
         '<path d="M0 158 q9 -6 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t14 0 V170 H0 Z" fill="#3f8fd8" opacity=".75"/></g>';
   }
 
-  var COSTUMES = ["scarf", "flower", "shades", "coconut", "hat", "cap", "night", "zzz", "boat", "party", "cake", "cane", "sparkler", "hardhat", "wrench", "witch", "santa", "pie", "can", "helmet"];
+  var COSTUMES = ["scarf", "flower", "shades", "coconut", "hat", "cap", "night", "zzz", "boat", "party", "cake", "cane", "sparkler", "hardhat", "wrench", "witch", "santa", "pie", "can", "helmet", "rose"];
   var FACES = ["joy", "sly", "surprised", "curious", "sleepy", "yawn", "love", "wink", "sad", "think", "phone"];
 
   var css = [
@@ -117,7 +119,7 @@
     ".tk .t-lids,.tk .t-happyeyes,.tk .t-hearts,.tk .t-winkeye,.tk .t-grin,.tk .t-smirk,.tk .t-o,.tk .t-yawnm,.tk .t-flat,.tk .t-frown,.tk .t-phone{display:none}",
     COSTUMES.map(function (c) { return ".tk .c-" + c; }).join(",") + "{display:none}",
     COSTUMES.map(function (c) { return ".tk.w-" + c + " .c-" + c; }).join(",") + "{display:inline}",
-    ".tk.w-coconut .t-arm-l,.tk.w-cake .t-arm-l,.tk.w-cane .t-arm-l,.tk.w-sparkler .t-arm-l,.tk.w-wrench .t-arm-l,.tk.w-pie .t-arm-l,.tk.w-can .t-arm-l,.tk.w-boat .t-legs,.tk.w-boat .t-shadow{display:none}",
+    ".tk.w-coconut .t-arm-l,.tk.w-cake .t-arm-l,.tk.w-cane .t-arm-l,.tk.w-sparkler .t-arm-l,.tk.w-wrench .t-arm-l,.tk.w-pie .t-arm-l,.tk.w-can .t-arm-l,.tk.w-rose .t-arm-l,.tk.w-boat .t-legs,.tk.w-boat .t-shadow{display:none}",
     ".tk.joy .t-eyes,.tk.joy .t-smile{display:none}.tk.joy .t-happyeyes,.tk.joy .t-grin{display:inline}",
     ".tk.love .t-eyes,.tk.love .t-smile{display:none}.tk.love .t-hearts,.tk.love .t-grin{display:inline}",
     ".tk.sly .t-smile{display:none}.tk.sly .t-smirk{display:inline}",
