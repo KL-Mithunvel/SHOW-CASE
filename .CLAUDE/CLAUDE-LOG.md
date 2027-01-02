@@ -230,3 +230,6 @@
 - Left for later: merging `main` into `machine-vision` will conflict in `CLAUDE-COMMON.md` and `CLAUDE_INDEX.md`.
 - Decision: `compute_survey.py` was run with system Python because this repo has no venv; it is standard library only and read-only.
 - Push of `main` was rejected: `origin/main` already had PR #3 (Documentation Discipline + "ok KLM" opener in `PROJ_STARTER.md`, merged 2026-06-18). Merged it into local `main` (no force-push). Git merged cleanly but left two Documentation Discipline sections in `CLAUDE-COMMON.md`; removed the remote's copy and kept the `docs/` version (owner's decision). The "ok KLM" opener is now active on `main`.
+
+## 2027-01-02 — Valentine's Day (14 February)
+- Added the `valentine` special day: hearts and a balloon (`assets/js/events/valentine.js`), Tick holds a rose; clear weather like the other special days. The owner's earlier "4 February" was a typo for 14 February.
